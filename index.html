@@ -193,7 +193,7 @@ function status(){$('stat').textContent=memOnly?'Cihaza kaydedilemiyor':doc.samp
 function cizAc(d){closePad();doc=d;sel=null;hist=[JSON.stringify(d.items)];hi=0;$('name').value=d.name;prefs.last=d.id;savePrefs();fit();ui()}
 function store(){if(doc.sample){delete doc.sample;doc.id=uid();if(doc.name==='Örnek çizim'){doc.name='Çizim 1';$('name').value=doc.name}prefs.last=doc.id;savePrefs()}
  doc.upd=Math.max(Date.now(),doc.upd+1);S[doc.id]=doc;lsSet(PRE+doc.id,JSON.stringify(doc));status();push()}
-function commit(){const j=JSON.stringify(doc.items);if(j===hist[hi])return;hist.length=hi+1;hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();ui()}
+function commit(){ckKoru();const j=JSON.stringify(doc.items);if(j===hist[hi])return;hist.length=hi+1;hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();ui()}
 function step(n){closePad();if(hi+n<0||hi+n>=hist.length)return;hi+=n;doc.items=JSON.parse(hist[hi]);sel=null;store();ui()}
 function newDoc(y){let n=live().length+1;const names=new Set(live().map(d=>d.name));while(names.has('Çizim '+n))n++;
  const d={id:uid(),name:'Çizim '+n,upd:Date.now(),items:[]};if(doc&&doc.layers){d.layers=JSON.parse(JSON.stringify(doc.layers));for(const k in d.layers)delete d.layers[k].h}if(y)yerYaz(d,y);S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));cizAc(d);push()}
@@ -336,9 +336,16 @@ function snap(p,from,skip,mv,kind){guide=null;const r=22/V.s,ends=[],m=geo(doc.i
 /* ---------- duvar ucu ile kolon ----------
    Başka duvara bağlı olmayan uç kolonun yüzüne değiyorsa ikisi bağlı sayılır: ölçü yazılınca birlikte kayar. */
 const kutu=o=>{const h=(o.r?o.w:o.h)/2;return[[o.x-o.w/2,o.y-h],[o.x+o.w/2,o.y+h]]};
-const serbest=(w,k)=>!doc.items.some(j=>j!==w&&j.id!==w.id&&j.t==='wall'&&(same(j.a,w[k])||same(j.b,w[k])));
+const ortak=(w,k)=>doc.items.flatMap(j=>j!==w&&j.id!==w.id&&j.t==='wall'?['a','b'].filter(z=>same(j[z],w[k])).map(z=>[j,z]):[]);
+/* iki duvar kolonun aynı köşesinde buluşuyor ama ikisi de kolona uçtan dayanıyorsa birbirine değil kolona bağlıdır */
+const kose=(w,k,J=ortak(w,k))=>J.length>0&&cols().some(o=>{if(o.r)return false;const[l,h]=kutu(o),p=w[k];if([0,1].some(c=>Math.min(Math.abs(p[c]-l[c]),Math.abs(p[c]-h[c]))>2))return false;
+ const dis=(x,z)=>{const q=x[z==='a'?'b':'a'],c=Math.abs(q[0]-p[0])>Math.abs(q[1]-p[1])?0:1;return Math.abs(q[1-c]-p[1-c])<3&&(q[c]-p[c])*(Math.abs(p[c]-h[c])<=2?1:-1)>0?c:-1},c=dis(w,k);return c>=0&&J.every(([j,z])=>dis(j,z)===1-c)});
+const serbest=(w,k)=>{const J=ortak(w,k);return!J.length||kose(w,k,J)};
+const ucKay=(w,k,dx,dy)=>{if(kose(w,k))w[k]=[w[k][0]+dx,w[k][1]+dy];else move0([[...w[k]]],dx,dy)};
 const degen=(p,o)=>{if(o.r)return Math.abs(dist(p,[o.x,o.y])-o.w/2)<3;const[l,h]=kutu(o),m=[0,1].map(c=>Math.min(p[c]-l[c],h[c]-p[c]));return Math.min(...m)>-2&&Math.min(...m)<2};
-const uclar=o=>doc.items.flatMap(w=>w.t==='wall'?['a','b'].filter(k=>degen(w[k],o)&&serbest(w,k)).map(k=>[w,k]):[]);
+/* duvarın iç yüz çizgisi kolonun dışında kalsa da gövdesi yüze dayanıyorsa uç kolondadır */
+const daya=(w,k,o,m=geo(doc.items))=>{if(degen(w[k],o))return true;if(o.r)return false;const b=govde(w,m);if(!b)return false;const[l,h]=kutu(o),q=w[k][b.c],s=q<w[k==='a'?'b':'a'][b.c]?h:l;return Math.abs(q-s[b.c])<2&&b.hi>l[b.e]+2&&b.lo<h[b.e]-2};
+const uclar=o=>{const m=geo(doc.items);return doc.items.flatMap(w=>w.t==='wall'?['a','b'].filter(k=>daya(w,k,o,m)&&serbest(w,k)).map(k=>[w,k]):[])};
 /* kolonun içinden başlayan duvar, gittiği taraftaki yüzden çıkar */
 function kolBas(a,to,o){const[l,h]=kutu(o),c=Math.abs(to[0]-o.x)>Math.abs(to[1]-o.y)?0:1,q=[...a];if(o.r)q[1-c]=c?o.x:o.y;q[c]=to[c]>(c?o.y:o.x)?h[c]:l[c];return q}
 /* iki ucu da serbest düz duvar: kolona uçtan değiyorsa kalınlığı kolonun enine sığsın, kenarı boyunca gidiyorsa dışında kalsın */
@@ -350,19 +357,19 @@ function otur(w){if(!serbest(w,'a')||!serbest(w,'b')||dist(w.a,w.b)<50)return w;
   const b=Math.min(y,y+n*g.T),f=Math.max(l[e],Math.min(h[e]-g.T,b))-b;w.a=[...w.a];w.b=[...w.b];w.a[e]+=f;w.b[e]+=f;w.o=g.sd;return w}
  return w}
 /* bir ucu taşı, ona bağlı uçlar da gelsin */
-function movePts(pts,dx,dy){const lk=links();move0(pts,dx,dy);for(const[o,c,w,f,z,k]of lk)if(Math.abs(w[k][c]+f-z)>.01)o[c?'y':'x']=w[k][c]+f}
+function movePts(pts,dx,dy,yan){const lk=links().filter(q=>!yan||(!q[6]&&iliski(q[0]).some(r=>r.w===q[2]&&r.tip==='yan')));move0(pts,dx,dy);for(const[o,c,w,f,z,k]of lk)if(Math.abs(w[k][c]+f-z)>.01)o[c?'y':'x']=w[k][c]+f}
 const cols=()=>doc.items.filter(i=>i.t==='col');
 /* duvara dayalı kolon duvarla birlikte gelsin */
 function links(){const m=geo(doc.items),out=[];for(const o of cols())for(const w of doc.items){if(w.t!=='wall')continue;const g=m.get(w.id);for(const c of[0,1]){if(Math.abs(g.n[c])<.99)continue;
   const e=1-c,pc=[o.x,o.y],hs=[o.w/2,o.h/2],lo=Math.min(w.a[e],w.b[e])-g.T,hi=Math.max(w.a[e],w.b[e])+g.T;if(pc[e]+hs[e]<lo||pc[e]-hs[e]>hi)continue;
   const sg=g.n[c]>0?1:-1,far=(pc[c]+sg*hs[c]-w.a[c])*sg,near=(pc[c]-sg*hs[c]-w.a[c])*sg;if(far>-3&&near<g.T+3)out.push([o,c,w,pc[c]-w.a[c],pc[c],'a'])}}
  for(const o of cols())for(const[w,k]of uclar(o))for(const c of[0,1])out.push([o,c,w,(c?o.y:o.x)-w[k][c],c?o.y:o.x,k,1]);return out}
-function snapCol(o){const m=geo(doc.items),tol=20/V.s;for(const c of[0,1]){const k=c?'y':'x',e=1-c,hs=[o.w/2,o.h/2],pe=e?o.y:o.x;let bd=tol,bv=null;
+function snapCol(o,skip){const m=geo(doc.items),tol=20/V.s;for(const c of[0,1]){const k=c?'y':'x',e=1-c,hs=[o.w/2,o.h/2],pe=e?o.y:o.x;let bd=tol,bv=null;
   for(const w of shown())if(w.t==='wall'){const g=m.get(w.id);if(Math.abs(g.n[c])<.99)continue;const lo=Math.min(w.a[e],w.b[e])-g.T-tol,hi=Math.max(w.a[e],w.b[e])+g.T+tol;if(pe+hs[e]<lo||pe-hs[e]>hi)continue;
    const sg=g.n[c]>0?1:-1;for(const v of[w.a[c]-sg*hs[c],w.a[c]+sg*hs[c],w.a[c]+sg*(g.T-hs[c]),w.a[c]+sg*(g.T+hs[c])]){const d=Math.abs(o[k]-v);if(d<bd){bd=d;bv=v}}}
   /* duvarın açık ucu */
   for(const w of shown())if(w.t==='wall'){const g=m.get(w.id);if(Math.abs(g.d[c])<.99)continue;const y1=w.a[e],y2=y1+g.n[e]*g.T;if(pe+hs[e]<Math.min(y1,y2)-2||pe-hs[e]>Math.max(y1,y2)+2)continue;
-   for(const q of['a','b']){if(!serbest(w,q))continue;const sg=(q==='b'?1:-1)*(g.d[c]>0?1:-1);for(const v of[w[q][c]+sg*hs[c],w[q][c]-sg*hs[c]]){const d=Math.abs(o[k]-v);if(d<bd){bd=d;bv=v}}}}
+   for(const q of['a','b']){if((skip&&skip.has(w))||!serbest(w,q))continue;const sg=(q==='b'?1:-1)*(g.d[c]>0?1:-1);for(const v of[w[q][c]+sg*hs[c],w[q][c]-sg*hs[c]]){const d=Math.abs(o[k]-v);if(d<bd){bd=d;bv=v}}}}
   if(bv==null)for(const q of cols())if(q.id!==o.id&&!hid(q))for(const v of[q[k],q[k]-(c?q.h:q.w)/2+hs[c],q[k]+(c?q.h:q.w)/2-hs[c]]){const d=Math.abs(o[k]-v);if(d<Math.min(bd,9/V.s)){bd=d;bv=v}}
   o[k]=bv==null?Math.round(o[k]):+bv.toFixed(2)}return o}
 /* boy değişince dayandığı yüz yerinde kalsın */
@@ -371,6 +378,60 @@ function sizeCol(o,w,h){const l=links().filter(q=>q[0]===o),m=geo(doc.items),k0=
  for(const[q,k]of uc){const c=[0,1].find(c=>Math.abs(q.a[1-c]-q.b[1-c])<2);if(c==null)continue;const n=[0,1].find(n=>Math.abs(q[k][c]-k0[n][c])<3);if(n==null||Math.abs(k1[n][c]-k0[n][c])<.01)continue;
   q[k]=[...q[k]];q[k][c]=k1[n][c];if(q.m!=null)setLen(q,q.m,k)}}
 const ringOf=o=>{if(!o.r)return[[o.x-o.w/2,o.y-o.h/2],[o.x+o.w/2,o.y-o.h/2],[o.x+o.w/2,o.y+o.h/2],[o.x-o.w/2,o.y+o.h/2]];const N=64,R=o.w/2*Math.sqrt(2*Math.PI/N/Math.sin(2*Math.PI/N));return[...Array(N)].map((_,i)=>[o.x+R*Math.cos(i*2*Math.PI/N),o.y+R*Math.sin(i*2*Math.PI/N)])};
+/* ---------- duvar ile kolonun ilişkisi ----------
+   uc: duvarın serbest ucu kolonun yüzünde. yan: duvar kolonun yanından geçiyor. Yalnız yatay ve dikey duvar, köşeli kolon.
+   Çıkıntı ölçüsü: dim öğesinde ck={o,w,s,x,z}: kolon, duvar, yön (-1 üst/sol, 1 alt/sağ), kolon ortasından kayma, kolona değen uç.
+   ck varsa yazılan değer korunur; uc ise duvar, yan ise kolon kayar. */
+function govde(w,m=geo(doc.items)){const g=m.get(w.id);if(!g)return null;const c=Math.abs(g.d[0])>.999?0:Math.abs(g.d[1])>.999?1:-1;if(c<0)return null;const e=1-c,y=w.a[e],z=y+g.n[e]*g.T;return{c,e,n:g.n[e]>0?1:-1,T:g.T,lo:Math.min(y,z),hi:Math.max(y,z),x1:Math.min(w.a[c],w.b[c]),x2:Math.max(w.a[c],w.b[c])}}
+function iliski(o){if(o.r)return[];const m=geo(doc.items),[l,h]=kutu(o),out=[];for(const w of doc.items){if(w.t!=='wall')continue;const b=govde(w,m);if(!b)continue;const{c,e}=b;if(b.hi<l[e]-3||b.lo>h[e]+3||b.x2<l[c]-3||b.x1>h[c]+3)continue;
+  const ov=Math.min(b.x2,h[c])-Math.max(b.x1,l[c]);if(ov>20)out.push({o,w,b,tip:'yan'});else{const k=['a','b'].find(k=>daya(w,k,o,m)&&serbest(w,k));if(k)out.push({o,w,b,k,tip:'uc'})}}return out}
+const cikD=(r,s)=>{const[l,h]=kutu(r.o),e=r.b.e;return s<0?r.b.lo-l[e]:h[e]-r.b.hi},ckOf=(o,w)=>doc.items.find(i=>i.ck&&!i.ck.p&&i.m!=null&&i.ck.o===o.id&&i.ck.w===w.id);
+/* duvarı kendine dik kaydır: aynı doğrultuda bağlı duvarlar ve yanına dayalı kolonlar gelir, ucundaki kolon yerinde kalır */
+function duvarKay(w,dl,seen=new Set()){if(seen.has(w)||Math.abs(dl)<.001)return;const b=govde(w);if(!b)return;const{c,e}=b,gr=[w],pts=[],tek=[];seen.add(w);
+ for(const x of gr)for(const k of['a','b']){const p=x[k];if(kose(x,k)){tek.push([x,k]);continue}if(!pts.some(q=>same(p,q)))pts.push([...p]);for(const j of doc.items)if(j.t==='wall'&&!seen.has(j)&&(same(j.a,p)||same(j.b,p))){const q=govde(j);if(q&&q.c===c){seen.add(j);gr.push(j)}}}
+ const gel=cols().filter(o=>!seen.has(o)&&iliski(o).some(r=>gr.includes(r.w)&&(r.tip==='yan'||ckOf(o,r.w))));for(const o of gel)seen.add(o);
+ for(const[x,k]of tek)ucKay(x,k,e?0:dl,e?dl:0);move0(pts,e?0:dl,e?dl:0);for(const o of gel)kolTasi(o,e?0:dl,e?dl:0,seen)}
+/* kolonu taşı, yüzüne değen duvar uçları kopmasın */
+function kolTasi(o,dx,dy,seen=new Set()){const A=iliski(o).filter(r=>r.tip==='uc'&&ckOf(o,r.w)),bagli=b=>A.some(r=>r.b.c===b.c&&Math.abs(r.b.lo-b.lo)<2&&Math.abs(r.b.hi-b.hi)<2),R=iliski(o).filter(r=>r.tip==='uc'&&!seen.has(r.w)),d=[dx,dy],[l,h]=kutu(o);seen.add(o);o.x=+(o.x+dx).toFixed(2);o.y=+(o.y+dy).toFixed(2);
+ for(const{w,b,k}of R){const{c,e}=b;if(d[c])ucKay(w,k,c?0:d[c],c?d[c]:0);if(!d[e])continue;
+  const ic=b.lo>=l[e]-1&&b.hi<=h[e]+1,f=ckOf(o,w)||bagli(b)?d[e]:ic?Math.max(l[e]+d[e],Math.min(h[e]+d[e]-b.T,b.lo))-b.lo:0;if(f)duvarKay(w,f,seen)}}
+/* Seç ile duvar sürükleme; her adımda baştaki çizimden hesaplanır */
+function duvarSur(w,D){const b=govde(w);if(!b){movePts([[...w.a],[...w.b]],D[0],D[1],true);return}
+ const{c,e}=b,near=(v,l,t)=>{let q=null,bd=t/V.s;for(const x of l)if(Math.abs(x-v)<bd){bd=Math.abs(x-v);q=x}return q},R=cols().flatMap(o=>iliski(o)).filter(r=>r.w===w&&r.tip==='uc');let dl=D[e],da=D[c];
+ const hiza=o=>{const[l,h]=kutu(o),z=[l[e]-b.lo,h[e]-b.hi];for(const r of iliski(o))if(r.w!==w&&r.tip==='uc'&&r.b.c===c)z.push(r.b.lo-b.lo);return z};
+ if(R.length){if(R.some(r=>ckOf(r.o,w))){if(act&&!act.kilit&&Math.abs(dl)*V.s>14){act.kilit=1;toast('Bu duvarın kolondan çıkıntısı yazılı. Yerini değiştirmek için o ölçüyü değiştir veya sil.')}return}
+  const q=near(dl,R.flatMap(r=>hiza(r.o)),6);if(q!=null)dl=q;if(R.some(r=>{const[l,h]=kutu(r.o);return b.hi+dl>l[e]+2&&b.lo+dl<h[e]-2}))da=0}
+ else if(serbest(w,'a')&&serbest(w,'b')){const K=cols().filter(o=>{if(o.r||hid(o))return false;const[l,h]=kutu(o);return b.hi+dl>l[e]&&b.lo+dl<h[e]}),q=near(da,K.flatMap(o=>{const[l,h]=kutu(o);return[h[c]-b.x1,l[c]-b.x2]}),18);
+  if(q!=null){da=q;const z=near(dl,K.filter(o=>{const[l,h]=kutu(o);return Math.abs(b.x1+q-h[c])<1||Math.abs(b.x2+q-l[c])<1}).flatMap(hiza),10);if(z!=null)dl=z;
+   /* ölçüsü yazılmamışsa öbür ucu da karşı kolona uzasın */
+   if(w.m==null)for(const[x,f]of[[b.x1,1],[b.x2,0]]){const t=near(x+q,K.map(o=>kutu(o)[f][c]),20);if(t!=null){const k=Math.abs(w.a[c]-x)<.01?'a':'b';w[k]=[...w[k]];w[k][c]=t-q}}}}
+ duvarKay(w,dl);if(da)movePts([[...w.a],[...w.b]],c?0:da,c?da:0,true)}
+/* kolon sürükleme: 1 metreden uzağa çekilirse duvarlardan ayrılır */
+function kolSur(o,D){const R=iliski(o),uc=new Set(R.filter(r=>r.tip==='uc').map(r=>r.w)),ck=R.filter(r=>ckOf(o,r.w));D=[...D];for(const r of ck)if(r.tip==='yan')D[r.b.e]=0;
+ const ayr=!ck.length&&Math.max(Math.abs(D[0]),Math.abs(D[1]))>1000,n=snapCol({...o,x:o.x+D[0],y:o.y+D[1]},ayr?null:uc);if(ayr||!uc.size){o.x=n.x;o.y=n.y;return}
+ for(const r of ck)if(r.tip==='yan')n[r.b.e?'y':'x']=o[r.b.e?'y':'x'];kolTasi(o,n.x-o.x,n.y-o.y)}
+/* bu ölçü çizgisi bir kolonun duvardan çıkıntısı mı */
+function cikinti(d){const e=Math.abs(d.a[0]-d.b[0])<3?1:Math.abs(d.a[1]-d.b[1])<3?0:-1;if(e<0)return null;const c=1-e,x=d.a[c];let best=null,bd=1e9;
+ for(const o of cols()){if(o.r)continue;const[l,h]=kutu(o);if(x<l[c]-300||x>h[c]+300)continue;for(const r of iliski(o)){if(r.b.e!==e)continue;for(const s of[-1,1]){const v=cikD(r,s),k=s<0?l[e]:h[e],f=s<0?r.b.lo:r.b.hi;if(v<3)continue;
+   for(const z of[0,1]){const p=z?d.b:d.a,q=z?d.a:d.b;if(Math.abs(p[e]-k)>4||Math.abs(q[e]-f)>4)continue;const m=Math.max(0,r.b.x1-x,x-r.b.x2);if(m<bd){bd=m;best={r,ck:{o:o.id,w:r.w.id,s,x:Math.round(x-(c?o.y:o.x)),z}}}}}}}
+ return best}
+const ckR=d=>{const o=get(d.ck.o),w=get(d.ck.w);return o&&w&&iliski(o).find(r=>r.w===w)};
+function ckUygula(d){const r=ckR(d);if(!r)return false;const s=d.ck.s,f=d.m-cikD(r,s),e=r.b.e;if(Math.abs(f)<.05)return true;const seen=new Set();
+ if(r.tip==='yan'){seen.add(r.w);const q=f*s;kolTasi(r.o,e?0:q,e?q:0,seen);return true}
+ /* kolonun öbür yanında aynı hizada duran, kendi ölçüsü olmayan duvar da gelsin */
+ const es=iliski(r.o).filter(q=>q.w!==r.w&&q.tip==='uc'&&q.b.c===r.b.c&&Math.abs(q.b.lo-r.b.lo)<2&&Math.abs(q.b.hi-r.b.hi)<2&&!ckOf(r.o,q.w));seen.add(r.o);duvarKay(r.w,-s*f,seen);for(const q of es)duvarKay(q.w,-s*f,seen);return true}
+/* ölçü çizgisi kolon ve duvarla birlikte dursun; bağ kalmadıysa sıradan ölçü olur */
+function ckYer(){for(const d of doc.items){if(!d.ck)continue;const r=ckR(d);if(!r||cikD(r,d.ck.s)<1){delete d.ck;continue}const{c,e}=r.b,[l,h]=kutu(r.o),s=d.ck.s,x=(c?r.o.y:r.o.x)+d.ck.x,P=y=>{const p=[0,0];p[c]=+x.toFixed(2);p[e]=+y.toFixed(2);return p},k=P(s<0?l[e]:h[e]),f=P(s<0?r.b.lo:r.b.hi);d.a=d.ck.z?f:k;d.b=d.ck.z?k:f}}
+function ckKoru(){const L=doc.items.filter(i=>i.ck);if(!L.length)return;for(const d of L)if(d.m==null)delete d.ck;for(let n=0;n<2;n++)for(const d of L)if(d.ck&&!d.ck.p)ckUygula(d);ckYer();for(const d of L)if(d.ck&&!d.ck.p&&Math.abs(dist(d.a,d.b)-d.m)>1)d.ck.p=1}
+const ckMax=r=>{const[l,h]=kutu(r.o);return h[r.b.e]-l[r.b.e]};
+function ckYaz(d,f,mm){if(mm>=ckMax(f.r)-1)return toast('Kolonun boyu '+len(ckMax(f.r))+', çıkıntı ondan küçük olmalı. Duvar kaydırılmadı.');for(const i of doc.items)if(i!==d&&i.ck&&i.ck.o===f.ck.o&&i.ck.w===f.ck.w)i.ck.p=1;d.ck=f.ck}
+/* kolonu seçip çıkıntıyı tuş takımından girme */
+function cikPad(o){const id=o.id,m=kutu(o),L=iliski(o).slice(0,4).map(r=>{const k=ckOf(o,r.w),s=k?k.ck.s:cikD(r,-r.b.n)>0||r.tip==='uc'?-r.b.n:r.b.n,{c,e}=r.b,sag=r.tip==='uc'?(r.b.x1+r.b.x2)/2>(m[0][c]+m[1][c])/2:true,x=(sag?m[1][c]+120:m[0][c]-120)-(c?o.y:o.x);
+   return{r,s,x,ad:r.tip==='uc'?(c?(sag?'Alt':'Üst'):sag?'Sağ':'Sol')+' duvar':'Duvar'}}),P=(q,y)=>{const p=[0,0];p[q.r.b.c]=(q.r.b.c?o.y:o.x)+q.x;p[q.r.b.e]=y;return p};
+ sel=null;openPad('Kolonun duvardan çıkıntısı',L.map(q=>[q.ad,Math.max(0,cikD(q.r,q.s))]),[o.x,o.y],(v,f)=>{L.forEach((q,n)=>{if(f[n].fresh)return;const mm=v[n]==null?(/^0/.test(f[n].s)?0:null):v[n];if(mm==null)return;const O=get(id),W=get(q.r.w.id);if(!O||!W)return;let d=ckOf(O,W);
+   const ck={o:id,w:W.id,s:q.s,x:Math.round(q.x),z:0},r=iliski(O).find(r=>r.w===W);if(!r)return;if(!mm){if(d)remove(d.id);ckUygula({m:0,ck});return}
+   if(mm>=ckMax(r)-1)return ckYaz({},{r,ck},mm);if(!d){d={id:uid(),t:'dim',a:P(q,0),b:P(q,0),m:mm,...(prefs.cdim?{c:prefs.cdim}:{})};put(d)}d.m=mm;ckYaz(d,{r,ck:d.ck||ck},mm);ckUygula(d);ckYer()})});
+ pad.f.forEach((f,n)=>{const q=L[n],[l,h]=kutu(o),e=q.r.b.e;f.kis=1;f.mark=[P(q,q.s<0?l[e]:h[e]),P(q,q.s<0?q.r.b.lo:q.r.b.hi)]});padUi()}
 /* ---------- alan ---------- */
 const rA=g=>{let A=0;for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length];A+=a[0]*b[1]-b[0]*a[1]}return Math.abs(A)/2},rP=g=>g.reduce((t,p,i)=>t+dist(p,g[(i+1)%g.length]),0),
  pA=p=>rA(p[0])-p.slice(1).reduce((t,h)=>t+rA(h),0),inR=(q,g)=>{let k=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const a=g[i],b=g[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])k=!k}return k},inP=(q,p)=>inR(q,p[0])&&!p.slice(1).some(h=>inR(q,h));
@@ -399,7 +460,7 @@ function spot(net,its){const p=net.reduce((a,b)=>pA(b)>pA(a)?b:a),g=p[0],xs=g.ma
  for(let i=1;i<20;i++)for(let j=1;j<20;j++){const q=[x1+(x2-x1)*i/20,y1+(y2-y1)*j/20];if(!inP(q,p))continue;let d=1200;for(const h of p)for(let n=0;n<h.length;n++)d=Math.min(d,seg(q,h[n],h[(n+1)%h.length]).d);for(const z of sg)d=Math.min(d,seg(q,z[0],z[1]).d);
   const v=d-.2*Math.hypot(q[0]-cx0,q[1]-cy0);if(v>bs){bs=v;best=q}}return best}
 function move0(pts,dx,dy){for(const i of doc.items)if(isL(i))for(const k of['a','b'])if(pts.some(p=>same(p,i[k])))i[k]=[i[k][0]+dx,i[k][1]+dy]}
-function setLen(it,mm,sab){it.m=mm;if(mm==null||!prefs.scale||!solid(it)||mm<50||mm>200000)return;
+function setLen(it,mm,sab){it.m=mm;if(it.t==='dim'){if(mm==null||!prefs.scale){delete it.ck;return}const f=it.ck?{r:ckR(it),ck:it.ck}:cikinti(it);if(f&&f.r&&(it.ck||f.r.tip==='uc'||f.r.o.me||cikD(f.r,f.ck.s)<ckMax(f.r)-3)){delete it.ck;delete f.ck.p;ckYaz(it,f,mm)}return}if(mm==null||!prefs.scale||!solid(it)||mm<50||mm>200000)return;
  const L=dist(it.a,it.b);if(L<1||Math.abs(L-mm)<.5)return;
  const KL=cols().map(o=>[o,uclar(o)]),kom=(w,k)=>KL.filter(q=>q[1].some(u=>u[0]===w&&u[1]===k)).flatMap(q=>q[1].filter(u=>u[0]!==w));
  const link=p=>doc.items.some(i=>i!==it&&solid(i)&&(same(i.a,p)||same(i.b,p)))||KL.some(q=>q[1].some(u=>u[0]===it&&same(it[u[1]],p)));
@@ -498,7 +559,7 @@ let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 function paint(){raf=0;const d=window.devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,W,H);grid();labels=render(cx,V,1);
  const s=sel&&get(sel);if(s&&isL(s))for(const p of[s.a,s.b]){cx.beginPath();cx.arc(p[0]*V.s+V.x,p[1]*V.s+V.y,10,0,7);cx.fillStyle='#fff';cx.fill();cx.strokeStyle=BLUE;cx.lineWidth=3;cx.stroke()}
  if(act&&act.sg&&ghost&&ghost.a){const p=ghost.a;cx.beginPath();cx.arc(p[0]*V.s+V.x,p[1]*V.s+V.y,6,0,7);cx.fillStyle='#0a8043';cx.fill()}
- if(pad&&pad.mark){cx.strokeStyle='#0a8043';cx.lineWidth=6;cx.beginPath();cx.moveTo(pad.mark[0][0]*V.s+V.x,pad.mark[0][1]*V.s+V.y);cx.lineTo(pad.mark[1][0]*V.s+V.x,pad.mark[1][1]*V.s+V.y);cx.stroke();for(const p of pad.mark){cx.beginPath();cx.arc(p[0]*V.s+V.x,p[1]*V.s+V.y,7,0,7);cx.fillStyle='#0a8043';cx.fill()}}
+ const mk=pad&&((pad.f[pad.n]||{}).mark||pad.mark);if(mk){cx.strokeStyle='#0a8043';cx.lineWidth=6;cx.beginPath();cx.moveTo(mk[0][0]*V.s+V.x,mk[0][1]*V.s+V.y);cx.lineTo(mk[1][0]*V.s+V.x,mk[1][1]*V.s+V.y);cx.stroke();for(const p of mk){cx.beginPath();cx.arc(p[0]*V.s+V.x,p[1]*V.s+V.y,7,0,7);cx.fillStyle='#0a8043';cx.fill()}}
  if(guide&&act){const p=guide.p;cx.strokeStyle='#0a8043';cx.lineWidth=2.5;cx.beginPath();cx.arc(p[0]*V.s+V.x,p[1]*V.s+V.y,22,0,7);cx.stroke();if(guide.to){cx.setLineDash([6,6]);cx.beginPath();cx.moveTo(p[0]*V.s+V.x,p[1]*V.s+V.y);cx.lineTo(guide.to[0]*V.s+V.x,guide.to[1]*V.s+V.y);cx.stroke();cx.setLineDash([])}}}
 /* ---------- araçlar ---------- */
 const TOOLS=[['sel','Seç','<path d="M5 3l14 8-6 2-3 6z"/>'],['wall','Duvar','<path d="M4 19V5h16" stroke-width="5" stroke-linecap="butt"/>'],['room','Oda','<rect x="4" y="5" width="16" height="14" stroke-width="3"/>'],['door','Kapı','<path d="M5 20V5a15 15 0 0 1 15 15M2 20h3M20 20h2"/>'],['win','Pencere','<path d="M3 9h18v6H3zM3 12h18"/>'],['col','Kolon','<rect x="5" y="4" width="14" height="16"/><path d="M5 12l8-8M5 19 19 5M11 20l8-8"/>'],['dim','Ölçü','<path d="M3 7v10M21 7v10M3 12h18M7 9l-4 3 4 3M17 9l4 3-4 3"/>'],['line','Çizgi','<path d="M5 19 19 5"/>'],['pen','Kalem','<path d="M4 20l1-5L16 4l4 4L9 19z"/>'],['text','Not','<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],['kus','Kusur','<path d="M12 3 22 20H2zM12 10v4M12 17v.1"/>'],['era','Silgi','<path d="M9 20l-6-6L14 3l7 7-10 10zM8 9l7 7M9 20h12"/>'],['lay','Katman','<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>']];
@@ -514,7 +575,7 @@ const midOf=i=>{if(isL(i))return[(i.a[0]+i.b[0])/2,(i.a[1]+i.b[1])/2];const x=i.
 const mapPts=(i,f)=>{if(isL(i)){i.a=f(i.a).map(v=>+v.toFixed(2));i.b=f(i.b).map(v=>+v.toFixed(2))}else{const o=[];for(let n=0;n<i.p.length;n+=2)o.push(...f([i.p[n],i.p[n+1]]).map(Math.round));i.p=o}};
 const canTurn=i=>i.t==='col'?!i.r:i.t==='door'||i.t==='line'||i.t==='dim'||i.t==='pen'||(i.t==='wall'&&!doc.items.some(j=>j.id!==i.id&&solid(j)&&[j.a,j.b].some(e=>same(e,i.a)||same(e,i.b))));
 function turn(i,loose){if(i.t==='col'){if(loose){const w=i.w;i.w=i.h;i.h=w}else sizeCol(i,i.h,i.w)}else if(i.t==='door')i.flip=((i.flip||0)+1)%4;else{const c=midOf(i);mapPts(i,p=>[c[0]-(p[1]-c[1]),c[1]+(p[0]-c[0])])}}
-function copy(i){if(i.t==='kus')return;clip=JSON.parse(JSON.stringify(i));for(const k of['id','wid','u','bw','bh','_l'])delete clip[k];startPaste()}
+function copy(i){if(i.t==='kus')return;clip=JSON.parse(JSON.stringify(i));for(const k of['ck','id','wid','u','bw','bh','_l'])delete clip[k];startPaste()}
 function startPaste(){if(!clip)return;closePad();if(tool!=='paste')back=tool;tool='paste';sel=null;ui();toast(clip.t==='door'||clip.t==='win'?'Duvarın üstüne dokun, kopyası oraya gelir.':'Yapıştırmak istediğin yere dokun. Her dokunuşta bir tane gelir.')}
 function endPaste(){tool=back;sel=null;ui()}
 function nearWall(p){let b=null,bd=45/V.s;for(const i of shown())if(i.t==='wall'){const s=seg(p,i.a,i.b);if(s.d<bd){bd=s.d;b={i,s}}}return b}
@@ -556,7 +617,7 @@ function ui(){for(const b of $('tools').children)b.setAttribute('aria-pressed',b
  else if(s&&$('pad').hidden&&barM==='pal')B.push(palette(s.c===INK?null:s.c,'dot'));
  else if(s&&$('pad').hidden&&barM==='lay')B.push(['',...(s.t==='dim'?ownIds():genIds())].map(id=>`<button data-ly="${id}">${esc(layName(id||(s.t==='pen'?'line':s.t)))}</button>`).join(''));
  else if(s&&s.t==='kus'&&$('pad').hidden)B.push('<button data-a="edit">Kusuru aç</button><button class="del" data-a="del">Sil</button>');
- else if(s&&$('pad').hidden){if(s.t!=='text'&&s.t!=='pen')B.push('<button data-a="edit">Ölçü gir</button>');if(s.t==='col')B.push((s.r?'':'<button data-a="turn">Döndür</button>')+'<button data-a="round">'+(s.r?'Köşeli yap':'Yuvarlak yap')+'</button>');if(s.t==='wall')B.push('<button data-a="thick">Kalınlık</button><button data-a="side">Kalınlığı diğer yana al</button>');if(s.t==='text')B.push('<button data-a="edit">Notu düzelt</button>');if(s.t==='door')B.push('<button data-a="flip">Yönünü çevir</button>');if(s.t!=='col'&&s.t!=='door'&&canTurn(s))B.push('<button data-a="rot">Döndür</button>');B.push('<button data-a="pal">Renk</button>'+((s.t==='dim'?ownIds():genIds()).length?'<button data-a="lay">Katman: '+esc(layName(layerOf(s)))+'</button>':''));B.push('<button data-a="copy">Kopyala</button><button class="del" data-a="del">Sil</button>')}
+ else if(s&&$('pad').hidden){if(s.t!=='text'&&s.t!=='pen')B.push('<button data-a="edit">Ölçü gir</button>');if(s.t==='col')B.push((s.r?'':'<button data-a="turn">Döndür</button>')+'<button data-a="round">'+(s.r?'Köşeli yap':'Yuvarlak yap')+'</button>'+(iliski(s).length?'<button data-a="cik">Duvardan çıkıntı</button>':''));if(s.t==='wall')B.push('<button data-a="thick">Kalınlık</button><button data-a="side">Kalınlığı diğer yana al</button>');if(s.t==='text')B.push('<button data-a="edit">Notu düzelt</button>');if(s.t==='door')B.push('<button data-a="flip">Yönünü çevir</button>');if(s.t!=='col'&&s.t!=='door'&&canTurn(s))B.push('<button data-a="rot">Döndür</button>');B.push('<button data-a="pal">Renk</button>'+((s.t==='dim'?ownIds():genIds()).length?'<button data-a="lay">Katman: '+esc(layName(layerOf(s)))+'</button>':''));B.push('<button data-a="copy">Kopyala</button><button class="del" data-a="del">Sil</button>')}
  else if(tool==='sel'&&clip&&$('pad').hidden)B.push('<button data-a="paste">Yapıştır: '+KIND[clip.t]+sizeT(clip)+'</button>');
  if(!s&&tool==='col'&&$('pad').hidden){const q=prefs.col;B.push('<button data-a="csize">Kolon: '+(q.r?'Ø '+len(q.w):num(q.w)+' × '+len(q.h))+'</button>'+(q.r?'':'<button data-a="turn">Döndür</button>')+'<button data-a="round">'+(q.r?'Köşeli yap':'Yuvarlak yap')+'</button>')}
  else if(!s&&(tool==='wall'||tool==='room')&&$('pad').hidden)B.push('<button data-a="thick">Duvar kalınlığı: '+len(prefs.thick)+'</button>');
@@ -576,7 +637,7 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s0=se
  if(b.dataset.a==='curoff'){delete doc.cur;delete doc.curD;store();toast('Yeni çizdiklerin kendi katmanına gidecek.');return ui()}
  const a=b.dataset.a,s=sel&&get(sel),lim=v=>Math.max(20,Math.min(1000,v));
  if(a==='thick'){const id=s&&s.id;return openPad('Duvar kalınlığı',[['Kalınlık',s?s.k||150:prefs.thick]],null,([v])=>{if(!v)return;const q=id&&get(id);if(q)q.k=lim(v);else{prefs.thick=lim(v);savePrefs()}})}
- if(a==='csize')return colPad(null);
+ if(a==='csize')return colPad(null);if(a==='cik'&&s)return cikPad(s);
  if(a==='copy'&&s)return copy(s);if(a==='paste')return startPaste();if(a==='pend')return endPaste();
  if(a==='rot'&&s){turn(s);return commit()}
  if(a==='pturn'){if(s&&canTurn(s))turn(s);turn(clip,true);commit();return ui()}
@@ -597,13 +658,13 @@ function padUi(){if(!pad)return;const f=pad.f[pad.n],v=val(f);$('val').innerHTML
  $('fields').hidden=pad.f.length<2;$('fields').innerHTML=pad.f.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===pad.n}">${q.label}<small>${val(q)==null?'–':num(val(q))}</small></button>`).join('');
  for(const b of $('units').children)b.setAttribute('aria-pressed',b.dataset.u===prefs.unit);
  $('skip').textContent=f.auto?'Otomatik':'Boş geç';
- $('ok').textContent=pad.n<pad.f.length-1?'Sonraki':'Tamam'}
+ $('ok').textContent=pad.n<pad.f.length-1?'Sonraki':'Tamam';draw()}
 function key(k){const f=pad.f[pad.n];if(k==='⌫')f.s=f.fresh?'':f.s.slice(0,-1);else{if(f.fresh)f.s='';if(k===','){if(f.s.includes(','))return;f.s=f.s||'0'}if(f.s.length>7)return;f.s+=k}f.fresh=false;f.sure=false;padUi()}
 function closePad(){if(!pad)return;const p=pad;pad=null;$('pad').hidden=true;const bad=p.f.some(f=>warnOf(f)&&!f.sure);p.done(p.f.map(val),p.f);commit();ui();if(bad)toast('Bu ölçü farklı duruyor, Kontrol listesinde bir daha bak.');return bad}
 const warnOf=f=>{const v=val(f);return f.chk&&!f.fresh&&v!=null?f.chk(v):null};
 function endPad(){const b=pad.back;closePad();if(b)b===true?chkOpen():b()}
 const odd=v=>v!=null&&(v<50||v>200000);
-function next(){const f=pad.f[pad.n],v=val(f);if(odd(v)&&!f.fresh&&f.ok!==f.s+prefs.unit){f.ok=f.s+prefs.unit;$('alt').innerHTML='<b style="color:var(--red)">'+f.s+' '+prefs.unit+(v<50?' çok kısa':' çok uzun')+', birim doğru mu? Doğruysa tekrar bas.</b>';return}
+function next(){const f=pad.f[pad.n],v=val(f);if(odd(v)&&!(f.kis&&v<50)&&!f.fresh&&f.ok!==f.s+prefs.unit){f.ok=f.s+prefs.unit;$('alt').innerHTML='<b style="color:var(--red)">'+f.s+' '+prefs.unit+(v<50?' çok kısa':' çok uzun')+', birim doğru mu? Doğruysa tekrar bas.</b>';return}
  const k=f.s+prefs.unit,w=warnOf(f);
  if(w&&f.ok!==k){f.ok=k;f.asked=true;$('alt').innerHTML='<b style="color:var(--red)">'+w+'</b>';$('ok').textContent='Evet, doğru';return}
  if(f.asked&&!f.done){f.done=true;if(w)f.sure=true;if(f.draw){const n=w?(doc.rc||0)+1:0;if(n)doc.rc=n;else delete doc.rc;if(n===4)setTimeout(()=>toast('Çizim kaba, ölçüyü artık çizimle karşılaştırmıyorum.'),50)}}
@@ -623,7 +684,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.t
 function colPad(o){const big=v=>v>1500?askT(v):null;const q=o||prefs.col,id=o&&o.id;openPad('Kolon ölçüsü',q.r?[['Çap',q.w,0,big]]:[['En',q.w,0,big],['Boy',q.h,0,big]],o&&[o.x,o.y],([w,h],fs)=>{const me=fs.every(f=>!f.fresh)||(o||prefs.col).me?1:undefined;if(q.r)h=w;w=w&&Math.max(20,w);h=h&&Math.max(20,h);const c=id&&get(id);if(c)sizeCol(c,w,h);if(c&&me)c.me=1;const z=c||{...prefs.col,w:w||q.w,h:h||q.h};prefs.col={w:z.w,h:z.h,r:z.r,me};savePrefs();sel=c?c.id:null})}
 const NAMES={wall:'Duvarın iç',line:'Çizgi',dim:'Ölçü'};
 function edit(i){if(i.t==='kus')return kusAc(i);if(i.t==='text')return askText(i);if(i.t==='pen')return;if(i.t==='tag')return odaAc(i.room);sel=i.id;if(i.t==='col')return colPad(i);const id=i.id;
- if(isL(i))return openPad(NAMES[i.t]+' ölçüsü',[['Uzunluk',i.m,dist(i.a,i.b),v=>susT(i,v)]],[(i.a[0]+i.b[0])/2,(i.a[1]+i.b[1])/2],([m],f)=>{const q=get(id);if(q){if(f[0].sure)q.okm=m;else if(q.okm!==m)delete q.okm;setLen(q,m)}sel=null},solid(i)),pad.f[0].draw=true;
+ if(isL(i))return openPad(NAMES[i.t]+' ölçüsü',[['Uzunluk',i.m,dist(i.a,i.b),v=>susT(i,v)]],[(i.a[0]+i.b[0])/2,(i.a[1]+i.b[1])/2],([m],f)=>{const q=get(id);if(q){if(f[0].sure)q.okm=m;else if(q.okm!==m)delete q.okm;setLen(q,m)}sel=null},solid(i)||!!(i.t==='dim'&&(i.ck||cikinti(i)))),pad.f[0].kis=i.t==='dim'&&!!(i.ck||cikinti(i)),pad.f[0].draw=true;
  const f=wallFrame(i),win=i.t==='win';openPad(win?'Pencere':'Kapı',[['En',i.w,0,v=>(win?v<300||v>dist(f.w.a,f.w.b):v<500||v>1500)?askT(v):null],['Yükseklik',i.h,0,v=>(win?v>3500:v<1700||v>3000)?askT(v):null],...(win?[['Parapet',i.p]]:[])],f&&[f.x,f.y],(r,fs)=>{const q=get(id);if(!q)return;if(r[0]){q.w=r[0];if(!fs[0].fresh)q.me=1}q.h=r[1];if(win)q.p=r[2];sel=null})}
 /* ---------- not ---------- */
 let tx=null;const CH=['Kolon','Kiriş','Priz','Radyatör','Su','Gider','Tavan h: '];
@@ -637,6 +698,7 @@ $('tOk').onclick=()=>{const s=$('txt').value.trim();$('dText').close();if(tx.lay
 function hit(sx,sy){const p=toW(sx,sy),r=20/V.s,I=shown();
  for(const i of [...I].reverse())if(i.t==='kus'&&Math.hypot(i.x*V.s+V.x-sx,i.y*V.s+V.y-sy)<22)return i;
  for(const i of [...I].reverse())if(i.t==='text'){const x=i.x*V.s+V.x,y=i.y*V.s+V.y;if(sx>x-12&&sx<x+(i.bw||60)+12&&sy>y-20&&sy<y+(i.bh||22))return i}
+ for(const i of I)if(i.t==='dim'&&seg(p,i.a,i.b).d<10/V.s&&(i.ck||cikinti(i)))return i;
  for(const i of [...I].reverse())if(i.t==='col'){const e=8/V.s;if(Math.abs(p[0]-i.x)<i.w/2+e&&Math.abs(p[1]-i.y)<(i.r?i.w:i.h)/2+e)return i}
  for(const i of I)if(i.t==='door'||i.t==='win'){const f=wallFrame(i);if(f&&dist(p,[f.x,f.y])<Math.max(i.w/2,r)&&Math.abs(band(p,f.w,f.g).h-f.g.T/2)<Math.max(r,f.g.T/2))return i}
  let best=null,bd=r;for(const i of I){let d=1e9;if(i.t==='wall'){const g=geo(doc.items).get(i.id),o=g.T/2,q=[g.n[0]*o,g.n[1]*o];d=Math.max(0,seg(p,[i.a[0]+q[0],i.a[1]+q[1]],[i.b[0]+q[0],i.b[1]+q[1]]).d-o)}else if(isL(i))d=seg(p,i.a,i.b).d;else if(i.t==='pen')for(let n=0;n<i.p.length;n+=2)d=Math.min(d,n+3<i.p.length?seg(p,[i.p[n],i.p[n+1]],[i.p[n+2],i.p[n+3]]).d:dist(p,[i.p[n],i.p[n+1]]));if(d<bd){bd=d;best=i}}
@@ -679,8 +741,9 @@ cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const[x,y]=p
  else if(act.k==='era'){const h=hit(x,y);if(h)remove(h.id)}
  else if(act.k==='sel'&&act.it){const i=act.it;sel=i.id;
   if(act.end){const o=act.end==='a'?'b':'a',q=snap(p,i[o],i.id,i[act.end],i.t),c=i[act.end];
-   if(i.t==='dim')i[act.end]=q;else{const old=[...c];movePts([old],q[0]-old[0],q[1]-old[1])}}
-  else{const l=act.p,dx=p[0]-l[0],dy=p[1]-l[1];act.p=p;if(i.t==='text'||i.t==='kus'){i.x+=dx;i.y+=dy}else if(i.t==='col'){const q=act.raw||(act.raw=[i.x,i.y]);q[0]+=dx;q[1]+=dy;i.x=q[0];i.y=q[1];snapCol(i)}else if(i.t==='pen')i.p=i.p.map((v,n)=>v+(n%2?dy:dx));else if(isL(i)){if(i.t==='dim'){i.a=[i.a[0]+dx,i.a[1]+dy];i.b=[i.b[0]+dx,i.b[1]+dy]}else movePts([[...i.a],[...i.b]],dx,dy)}else{const w=get(i.wid);if(w){const L=dist(w.a,w.b),h=Math.min(.5,i.w/2/L);i.u=Math.max(h,Math.min(1-h,seg(p,w.a,w.b).u))}}}}
+   if(i.t==='dim'){delete i.ck;i[act.end]=q}else{const old=[...c];movePts([old],q[0]-old[0],q[1]-old[1],true);ckYer()}}
+  else if(i.t==='wall'||i.t==='col'){const D=[p[0]-act.p[0],p[1]-act.p[1]];act.base=act.base||JSON.stringify(doc.items);doc.items=JSON.parse(act.base);const q=act.it=get(i.id);(q.t==='wall'?duvarSur:kolSur)(q,D);ckYer()}
+  else{const l=act.p,dx=p[0]-l[0],dy=p[1]-l[1];act.p=p;if(i.t==='text'||i.t==='kus'){i.x+=dx;i.y+=dy}else if(i.t==='pen')i.p=i.p.map((v,n)=>v+(n%2?dy:dx));else if(isL(i)){if(i.t==='dim'){if(i.ck){const r=ckR(i);if(r)i.ck.x+=r.b.c?dy:dx}i.a=[i.a[0]+dx,i.a[1]+dy];i.b=[i.b[0]+dx,i.b[1]+dy]}else movePts([[...i.a],[...i.b]],dx,dy)}else{const w=get(i.wid);if(w){const L=dist(w.a,w.b),h=Math.min(.5,i.w/2/L);i.u=Math.max(h,Math.min(1-h,seg(p,w.a,w.b).u))}}}}
  draw();if(act.box)requestAnimationFrame(()=>{if(!act||!act.box)return;const b=act.box;cx.strokeStyle=INK;cx.lineWidth=2.2;for(const e of[0,prefs.thick])cx.strokeRect((b[0]-e)*V.s+V.x,(b[1]-e)*V.s+V.y,(b[2]-b[0]+2*e)*V.s,(b[3]-b[1]+2*e)*V.s);cx.font='600 20px '+FONT;cx.fillStyle=RED;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(num(b[2]-b[0])+' × '+len(b[3]-b[1]),(b[0]+b[2])/2*V.s+V.x,(b[1]+b[3])/2*V.s+V.y)})});
 function up(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(pinch){if(P.size<2)pinch=null;act=null;return}
  const A=act,g=ghost;act=null;ghost=null;guide=null;if(!A)return draw();if(e.type==='pointercancel'){act=A;return cancel()}
@@ -700,7 +763,7 @@ function up(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(pinch){if(
   mk([x1,y1],[x2,y1]);mk([x1,y1],[x1,y2]);mk([x2,y1],[x2,y2]);mk([x1,y2],[x2,y2]);commit();return tip()}
  if(A.k==='sel'){if(A.moved)commit();else if(A.it){if(sel===A.it.id&&!A.end)return edit(A.it);sel=A.it.id}return ui()}
  if(!g||dist(g.a,g.b)*V.s<14){toast(HINT[A.k]);return draw()}
- g.id=uid();if(!g.c)delete g.c;if(!g.k)delete g.k;put(g);commit();if(A.k==='dim'&&las.on)return edit(get(g.id));if(A.k!=='line')tip()}
+ g.id=uid();if(!g.c)delete g.c;if(!g.k)delete g.k;put(g);commit();if(A.k==='dim'&&(las.on||cikinti(g)))return edit(get(g.id));if(A.k!=='line')tip()}
 let tips=0;function tip(){if(opened)return;if(tips++<2)toast('Ölçüyü düzeltmek için rakama dokun.')}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
