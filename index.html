@@ -83,7 +83,13 @@ dialog .go{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:14px}
 textarea{width:100%;height:92px;border:2px solid var(--line);border-radius:8px;padding:10px;font-size:19px;resize:none;-webkit-user-select:text;user-select:text}
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #chips button{min-height:44px;padding:0 14px;border-radius:8px;background:var(--soft);font-weight:600}
-#list{margin:0;padding:0;list-style:none}
+#dList>.go:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 20px;background:#fff}#list ul{margin:0;padding:0;list-style:none}#list>p{padding:6px 0}
+#list details{border-top:1px solid var(--line)}#list summary{display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;font-size:18px;font-weight:700;list-style:none}#list summary::-webkit-details-marker{display:none}
+#list summary::before{content:"";width:9px;height:9px;flex:none;margin:0 6px 0 4px;border:solid var(--blue);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}#list details[open]>summary::before{transform:rotate(45deg)}
+#list summary span{flex:1;overflow-wrap:anywhere}#list details>ul,#list h3{margin-left:24px}#list h3{font-size:15px;margin-top:6px;margin-bottom:4px;color:var(--blue)}
+#yF{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}#yF label{grid-column:span 2;display:block;margin:0;font-size:15px;font-weight:600}#yF label:nth-child(-n+3){grid-column:span 3}#yF .w3{grid-column:1/-1!important}
+#yF input{display:block;width:100%;height:50px;margin-top:4px;padding:0 10px;border:2px solid var(--line);border-radius:8px;font-size:19px;font-weight:500;-webkit-user-select:text;user-select:text}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips[hidden]{display:none}.chips button{min-height:44px;padding:0 14px;border-radius:8px;background:var(--soft);font-weight:600}
 #list li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
 #list li>button{min-height:58px;padding:6px 10px;font-weight:600;color:var(--blue)}
 #list li>button:first-child{flex:1;text-align:left;color:var(--ink);font-size:18px}
@@ -144,7 +150,8 @@ dialog p{margin:10px 0 0;font-size:15px}
 <dialog id="dChk"><h2>Ölçü kontrolü</h2><div id="cBody"></div><div class="go" style="grid-template-columns:1fr"><button class="ok" id="cNo">Kapat</button></div></dialog>
 <dialog id="dLay"><h2>Katmanlar</h2><ul id="lays"></ul><div id="curB"><p style="margin-bottom:6px">Yeni çizdiklerim nereye gitsin?</p><div id="curL"></div></div><div class="go"><button id="yNew">Yeni katman</button><button class="ok" id="yOk">Tamam</button></div></dialog>
 <dialog id="dText"><h2 id="txtT">Not yaz</h2><textarea id="txt" aria-label="Not"></textarea><div id="chips"></div><div class="go"><button id="tNo">Vazgeç</button><button class="ok" id="tOk">Ekle</button></div></dialog>
-<dialog id="dList"><h2>Çizimlerim</h2><ul id="list"></ul><div id="esit" hidden><p id="eP" role="status"></p><button id="eB"></button></div><p id="bP" role="status"></p><div class="go" style="margin-bottom:10px"><button id="bIn">Yedekten yükle</button><button id="bOut">Yedek al</button></div><input type="file" id="bF" accept=".json,.txt,application/json,text/plain" hidden><div class="go"><button id="lNo">Kapat</button><button class="ok" id="lNew">Yeni çizim</button></div></dialog>
+<dialog id="dList"><h2>Çizimlerim</h2><div id="list"></div><div id="esit" hidden><p id="eP" role="status"></p><button id="eB"></button></div><p id="bP" role="status"></p><div class="go" style="margin-bottom:10px"><button id="bIn">Yedekten yükle</button><button id="bOut">Yedek al</button></div><input type="file" id="bF" accept=".json,.txt,application/json,text/plain" hidden><div class="go"><button id="lNo">Kapat</button><button class="ok" id="lNew">Yeni çizim</button></div></dialog>
+<dialog id="dYer"><h2 id="yT">Yeni çizim</h2><div id="yP" class="chips"></div><div id="yF"><label class="w3">Proje veya sokak adı<input id="y_ad" maxlength="40" autocomplete="off"></label><label>Ada<input id="y_ada" maxlength="12" inputmode="numeric" autocomplete="off"></label><label>Parsel<input id="y_parsel" maxlength="12" inputmode="numeric" autocomplete="off"></label><label>Blok<input id="y_blok" maxlength="12" autocomplete="off"></label><label>Kat<input id="y_kat" maxlength="14" autocomplete="off"></label><label>Daire<input id="y_daire" maxlength="12" autocomplete="off"></label></div><p>Hepsi isteğe bağlı. Boş bırakırsan çizim klasörsüz kalır.</p><div class="go"><button id="yNo2">Vazgeç</button><button class="ok" id="yOk2">Çizimi aç</button></div></dialog>
 <dialog id="dPic"><h2>Çizimin resmi</h2><img id="pic" alt="Çizimin resmi"><p id="picP">Resme basılı tutup da kaydedebilir veya paylaşabilirsin.</p><div class="go"><button id="pNo">Kapat</button><button class="ok" id="pOk">Resmi indir</button></div></dialog>
 <script>
 {
@@ -178,8 +185,8 @@ function store(){if(doc.sample){delete doc.sample;doc.id=uid();if(doc.name==='Ö
  doc.upd=Math.max(Date.now(),doc.upd+1);S[doc.id]=doc;lsSet(PRE+doc.id,JSON.stringify(doc));status();push()}
 function commit(){const j=JSON.stringify(doc.items);if(j===hist[hi])return;hist.length=hi+1;hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();ui()}
 function step(n){closePad();if(hi+n<0||hi+n>=hist.length)return;hi+=n;doc.items=JSON.parse(hist[hi]);sel=null;store();ui()}
-function newDoc(){let n=live().length+1;const names=new Set(live().map(d=>d.name));while(names.has('Çizim '+n))n++;
- const d={id:uid(),name:'Çizim '+n,upd:Date.now(),items:[]};if(doc&&doc.layers){d.layers=JSON.parse(JSON.stringify(doc.layers));for(const k in d.layers)delete d.layers[k].h}S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));cizAc(d);push()}
+function newDoc(y){let n=live().length+1;const names=new Set(live().map(d=>d.name));while(names.has('Çizim '+n))n++;
+ const d={id:uid(),name:'Çizim '+n,upd:Date.now(),items:[]};if(doc&&doc.layers){d.layers=JSON.parse(JSON.stringify(doc.layers));for(const k in d.layers)delete d.layers[k].h}if(y)yerYaz(d,y);S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));cizAc(d);push()}
 /* ---------- eşitleme (Firebase) ----------
    Çizim önce her zaman cihaza yazılır, sonra hesaba gider. users/<uid>/cizimler/<id> = {id,upd,del,json,at}
    saved[id]: hesapta olduğunu bildiğimiz son sürüm. Aynı çizim iki yerde değişmişse yenisi kalır, öbürü kopya olur.
@@ -204,7 +211,7 @@ async function pullNow(){const me=cloud;if(!me)return;if(pulling||mesgul())retur
   if(cloud!==me)return;if(mesgul())next=5000;else{merge(r.docs.map(q=>q.data()),me);me.ready=true;esErr='';esAt=Date.now();push(200)}}
  catch(e){if(cloud===me)esFail(e);next=30000}
  finally{pulling=false;esUi();if(cloud)pull(cloud===me?next:0)}}
-function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers])===JSON.stringify([b.name,b.items,b.layers]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
+function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers,a.yer])===JSON.stringify([b.name,b.items,b.layers,b.yer]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
  for(const v of vs){let d;try{d=JSON.parse(v.json)}catch(e){continue}if(!d||d.id!==v.id||!Array.isArray(d.items))continue;
   const l=S[d.id],base=saved[d.id]||0;
   if(l&&dirty(l)&&v.upd>base&&v.upd!==l.upd&&!same(l,d)){const o=v.upd>l.upd?l:d,id=o.id+'-'+o.upd.toString(36);
@@ -651,12 +658,48 @@ $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);$('fit').onclick=fi
 $('finger').onclick=()=>{prefs.finger=!prefs.finger;savePrefs();ui()};
 $('name').onchange=e=>{doc.name=e.target.value.trim()||'Adsız çizim';e.target.value=doc.name;store()};
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-function listUi(){const ul=$('list');ul.textContent='';for(const d of live()){const li=document.createElement('li'),mk=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);if(c)b.className=c;li.append(b);return b};
-  const o=mk(d.name,()=>{$('dList').close();cizAc(S[d.id])}),s=document.createElement('small');s.textContent=new Date(d.upd).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(d.id===doc.id?', açık':'');o.append(s);
+/* ---------- proje klasörü ----------
+   d.yer={ad,ada,parsel,blok,kat,daire}, hepsi isteğe bağlı yazı. Yoksa çizim klasörsüzdür; eski çizimler öyle kalır. */
+const YK=['ad','ada','parsel','blok','kat','daire'],yer=d=>{const y=d&&d.yer||{},o={};for(const k of YK)o[k]=y[k]==null?'':String(y[k]);return o};
+const yBos=y=>!YK.some(k=>y[k]);
+const yTemiz=o=>{const t=k=>(o[k]||'').trim().replace(/\s+/g,' '),bas=s=>s&&s[0].toLocaleUpperCase('tr')+s.slice(1);
+ return{ad:t('ad'),ada:t('ada'),parsel:t('parsel'),blok:t('blok').replace(/\s*blok$/i,'').toLocaleUpperCase('tr'),kat:bas(t('kat').replace(/\.?\s*kat$/i,'')),daire:t('daire').replace(/^(daire|d)[\s.:]*(?=\d)/i,'')}};
+const yBlok=y=>y.blok&&y.blok+' Blok',yKat=y=>y.kat&&y.kat+(/\d$/.test(y.kat)?'. Kat':' Kat'),yDaire=y=>y.daire&&'Daire '+y.daire;
+const yParsel=y=>y.ada&&y.parsel?y.ada+'/'+y.parsel:y.ada?y.ada+' ada':y.parsel?y.parsel+' parsel':'';
+const yProje=y=>[yParsel(y),y.ad].filter(Boolean).join(' '),yAd=y=>[yBlok(y),yKat(y),yDaire(y)].filter(Boolean).join(' ');
+const yKey=y=>y.ada||y.parsel?'p:'+y.ada+'/'+y.parsel:y.ad?'a:'+y.ad.toLocaleLowerCase('tr'):yBos(y)?'':'?';
+/* ad elle verilmemişse klasör bilgisinden gelir */
+const yOto=d=>/^(Çizim \d+|Adsız çizim)( kopya)?$/.test(d.name)||(yAd(yer(d))&&d.name.replace(/ kopya$/,'')===yAd(yer(d)));
+const katNo=k=>{const n=parseFloat(k.replace(',','.')),b=/bodrum/i.test(k);return b?-(Number.isFinite(n)?n:1):Number.isFinite(n)?n:/zemin|giriş/i.test(k)?0:/asma/i.test(k)?.5:k?900:999};
+const trS=(a,b)=>a.localeCompare(b,'tr',{numeric:true});
+function projeler(){const m=new Map();for(const d of live()){if(d.sample)continue;const y=yer(d),k=yKey(y);let g=m.get(k);if(!g)m.set(k,g={k,y:{ad:'',ada:y.ada,parsel:y.parsel},l:[]});if(!g.y.ad)g.y.ad=y.ad;g.l.push(d)}
+ return[...m.values()].sort((a,b)=>!a.k-!b.k)}
+let yD=null;
+function yerAc(d){yD=d||null;const y=yer(d||(doc.sample?null:doc));if(!d)y.daire='';$('yT').textContent=d?'Klasör bilgisi':'Yeni çizim';$('yOk2').textContent=d?'Kaydet':'Çizimi aç';
+ for(const k of YK)$('y_'+k).value=y[k];const c=$('yP');c.textContent='';
+ for(const g of projeler().filter(g=>/^[pa]:/.test(g.k)).slice(0,6)){const b=document.createElement('button');b.textContent=yProje(g.y);b.onclick=()=>{for(const k of['ad','ada','parsel'])$('y_'+k).value=g.y[k]};c.append(b)}
+ c.hidden=!c.children.length;$('dYer').showModal();$('yOk2').focus()}
+function yerYaz(d,y){const oto=yOto(d);if(yBos(y))delete d.yer;else d.yer=y;if(oto&&yAd(y))d.name=yAd(y).slice(0,60)}
+$('yNo2').onclick=()=>$('dYer').close();
+$('yOk2').onclick=()=>{const o={};for(const k of YK)o[k]=$('y_'+k).value;const y=yTemiz(o),d=yD;$('dYer').close();
+ if(!d){tool='wall';newDoc(y);return}
+ const c=S[d.id];if(!c||c.del||JSON.stringify(yer(c))===JSON.stringify(y))return;yerYaz(c,y);c.upd=Math.max(Date.now(),c.upd+1);lsSet(PRE+c.id,JSON.stringify(c));if(doc.id===c.id)$('name').value=c.name;status();push();listUi()};
+$('dYer').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('yOk2').click()}};
+const acik=new Map();
+function listUi(){const box=$('list');box.textContent='';const el=(t,p,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;p.append(e);return e};
+ const row=(ul,d,grup)=>{const li=el('li',ul),mk=(t,f,c)=>{const b=el('button',li,t,c);b.onclick=()=>f(b);return b},y=yer(d),kisa=grup&&y.daire&&d.name===yAd(y);
+  const o=mk(kisa?yDaire(y):d.name,()=>{$('dList').close();cizAc(S[d.id])});el('small',o,(grup&&!kisa&&y.daire?yDaire(y)+', ':'')+new Date(d.upd).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(d.id===doc.id?', açık':''));
+  mk('Klasör',()=>yerAc(S[d.id]));
   mk('Kopyala',()=>{const c=JSON.parse(JSON.stringify(d));c.id=uid();c.name=(d.name+' kopya').slice(0,60);c.upd=Date.now();S[c.id]=c;lsSet(PRE+c.id,JSON.stringify(c));push();listUi()});
-  mk('Sil',b=>{if(b.dataset.s){const t={id:d.id,name:d.name,upd:Math.max(Date.now(),d.upd+1),del:true,items:[]};S[d.id]=t;lsSet(PRE+d.id,JSON.stringify(t));push();if(doc.id===d.id)live()[0]?cizAc(live()[0]):newDoc();listUi()}else{b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Sil'}},3000)}},'del');ul.append(li)}
- if(!ul.children.length){const li=document.createElement('li');li.textContent='Henüz kayıtlı çizim yok.';li.style.padding='16px 0';ul.append(li)}}
-$('all').onclick=()=>{closePad();$('bP').textContent='';listUi();esUi();$('dList').showModal();esGel()};$('lNo').onclick=()=>$('dList').close();$('lNew').onclick=()=>{$('dList').close();tool='wall';newDoc()};
+  mk('Sil',b=>{if(b.dataset.s){const t={id:d.id,name:d.name,upd:Math.max(Date.now(),d.upd+1),del:true,items:[]};S[d.id]=t;lsSet(PRE+d.id,JSON.stringify(t));push();if(doc.id===d.id)live()[0]?cizAc(live()[0]):newDoc();listUi()}else{b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Sil'}},3000)}},'del')};
+ const G=projeler();if(!G.length)return void el('p',box,'Henüz kayıtlı çizim yok.');
+ if(G.length===1&&!G[0].k){const ul=el('ul',box);for(const d of G[0].l)row(ul,d);return}
+ for(const g of G){const de=el('details',box),su=el('summary',de);el('span',su,g.k==='?'?'Ada/parsel girilmemiş':g.k?yProje(g.y):'Klasörsüz');el('small',su,g.l.length+' çizim');
+  de.open=acik.has(g.k)?acik.get(g.k):G.length===1||g.l.some(d=>d.id===doc.id);su.onclick=()=>acik.set(g.k,!de.open);
+  if(!g.k){const ul=el('ul',de);for(const d of g.l)row(ul,d);continue}
+  const l=g.l.map(d=>[d,yer(d)]).sort(([a,x],[b,z])=>!x.blok-!z.blok||trS(x.blok,z.blok)||katNo(x.kat)-katNo(z.kat)||trS(x.kat,z.kat)||!x.daire-!z.daire||trS(x.daire,z.daire)||b.upd-a.upd);let son=null,ul;
+  for(const[d,y]of l){const b=[yBlok(y),yKat(y)].filter(Boolean).join(', ');if(b!==son){son=b;if(b)el('h3',de,b);ul=el('ul',de)}row(ul,d,true)}}}
+$('all').onclick=()=>{closePad();$('bP').textContent='';listUi();esUi();$('dList').showModal();esGel()};$('lNo').onclick=()=>$('dList').close();$('lNew').onclick=()=>{$('dList').close();yerAc()};
 function areaUi(){const q=areas(),b=$('aBody');b.textContent='';$('aShow').checked=prefs.area;$('aCopy').hidden=!q.rooms.length;const P=t=>{const e=document.createElement('p');e.textContent=t;b.append(e)};
  if(!window.polygonClipping)return P('Alan hesabı yükleniyor, birazdan tekrar aç. İnternet bağlantısı gerekir.');
  if(!q.rooms.length)return P(q.bad?'Bu çizimde alan hesaplanamadı. Üst üste binen duvar olup olmadığına bak.':'Kapalı oda yok. Duvarlar köşelerde birleşip odayı kapatınca alan kendiliğinden çıkar.');
@@ -667,7 +710,7 @@ function areaUi(){const q=areas(),b=$('aBody');b.textContent='';$('aShow').check
  const ws=doc.items.filter(i=>i.t==='wall'),off=ws.filter(w=>w.m!=null&&Math.abs(w.m-dist(w.a,w.b))>10).length;
  if(off)P(off+' duvarda yazdığın ölçü çizimdeki boyla tutmuyor. Alan çizimdeki boya göre hesaplandı.');if(ws.some(w=>w.m==null))P('Gri ölçüler çizimden gelir. Onları düzelttikçe alan da güncellenir.')}
 $('area').onclick=()=>{closePad();areaUi();$('dArea').showModal()};$('aNo').onclick=()=>$('dArea').close();$('aShow').onchange=e=>{prefs.area=e.target.checked;savePrefs();draw()};
-$('aCopy').onclick=async()=>{const q=areas(),t=[doc.name,...q.rooms.map(r=>r.name+': '+m2(r.a)),'Toplam iç alan: '+m2(q.net),'Brüt alan: '+m2(q.out)].join('\n');try{await navigator.clipboard.writeText(t);$('aCopy').textContent='Kopyalandı'}catch(e){$('aCopy').textContent='Kopyalanamadı'}setTimeout(()=>$('aCopy').textContent='Listeyi kopyala',2000)};
+$('aCopy').onclick=async()=>{const q=areas(),t=[[yProje(yer(doc)),doc.name].filter(Boolean).join(' '),...q.rooms.map(r=>r.name+': '+m2(r.a)),'Toplam iç alan: '+m2(q.net),'Brüt alan: '+m2(q.out)].join('\n');try{await navigator.clipboard.writeText(t);$('aCopy').textContent='Kopyalandı'}catch(e){$('aCopy').textContent='Kopyalanamadı'}setTimeout(()=>$('aCopy').textContent='Listeyi kopyala',2000)};
 /* ---------- ölçü kontrolü ---------- */
 const askT=v=>len(v)+' yazdın, doğru mu?',mid2=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],along=(i,c)=>Math.abs(i.b[1-c]-i.a[1-c])<.12*Math.abs(i.b[c]-i.a[c]);
 const crossW=(p,q)=>doc.items.some(w=>{if(w.t!=='wall')return false;const o=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return o(p,q,w.a)*o(p,q,w.b)<0&&o(w.a,w.b,p)*o(w.a,w.b,q)<0});
@@ -760,11 +803,11 @@ $('shot').onclick=()=>{closePad();const b=bounds();if(!b)return toast('Önce bir
  let ex=0;for(const i of doc.items)if(i.t==='text')ex=Math.max(ex,(i.x-b[0])*s+(i.bw||0)*k-(b[2]-b[0])*s);
  c.width=Math.max(900,bw*s+2*pd+ex);c.height=bh*s+2*pd+90;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  render(g,{s,x:pd-b[0]*s,y:pd+90-b[1]*s},k,{export:true});
- g.fillStyle=INK;g.textAlign='left';g.textBaseline='alphabetic';g.font='700 44px '+FONT;g.fillText(doc.name,40,66);g.font='500 28px '+FONT;g.fillText(new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),40,106);
+ g.fillStyle=INK;g.textAlign='left';g.textBaseline='alphabetic';g.font='700 44px '+FONT;g.fillText(doc.name,40,66);g.font='500 28px '+FONT;g.fillText([yProje(yer(doc)),doc.name!==yAd(yer(doc))&&yAd(yer(doc)),new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '),40,106,c.width-80);
  draw();$('pic').src=c.toDataURL('image/png');c.toBlob(q=>blob=q,'image/png');$('pOk').hidden=!dl&&framed();$('dPic').showModal()};
 $('pNo').onclick=()=>$('dPic').close();
 async function saveFile(fn,b){if(dl)return dl.save({filename:fn,data:b});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('pOk').onclick=async()=>{if(!blob)return;try{await saveFile(doc.name.replace(/[\\/:*?"<>|]/g,'-')+'.png',blob)}catch(e){$('picP').textContent='İndirilemedi. Resme basılı tutup kaydetmeyi dene.'}};
+$('pOk').onclick=async()=>{if(!blob)return;try{await saveFile([yProje(yer(doc)),doc.name].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g,'-')+'.png',blob)}catch(e){$('picP').textContent='İndirilemedi. Resme basılı tutup kaydetmeyi dene.'}};
 /* ---------- yedek: bütün çizimler tek dosyada ---------- */
 const bSay=t=>$('bP').textContent=t;
 $('bOut').onclick=async()=>{const q=live().filter(d=>!d.sample);if(!q.length)return bSay('Yedeklenecek çizim yok.');
