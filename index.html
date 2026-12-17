@@ -99,6 +99,7 @@ dialog label{display:flex;gap:10px;align-items:center;min-height:44px;margin-top
 #cBody .lnk{min-height:44px;padding:0;margin-top:8px;font-weight:600;color:var(--blue)}
 #pic{display:block;max-width:100%;max-height:56vh;margin:auto;border:1px solid var(--line)}
 dialog p{margin:10px 0 0;font-size:15px}
+#esit{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--soft)}#esit[hidden]{display:none}#eP{flex:1;margin:0;overflow-wrap:anywhere}#eB{min-height:48px;padding:0 12px;font-weight:700;color:var(--blue)}
 @media(max-width:860px){#area svg{display:none}#shot span,#all span,#stat{display:none}}
 @media(max-width:620px){
  body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
@@ -143,7 +144,7 @@ dialog p{margin:10px 0 0;font-size:15px}
 <dialog id="dChk"><h2>Ölçü kontrolü</h2><div id="cBody"></div><div class="go" style="grid-template-columns:1fr"><button class="ok" id="cNo">Kapat</button></div></dialog>
 <dialog id="dLay"><h2>Katmanlar</h2><ul id="lays"></ul><div id="curB"><p style="margin-bottom:6px">Yeni çizdiklerim nereye gitsin?</p><div id="curL"></div></div><div class="go"><button id="yNew">Yeni katman</button><button class="ok" id="yOk">Tamam</button></div></dialog>
 <dialog id="dText"><h2 id="txtT">Not yaz</h2><textarea id="txt" aria-label="Not"></textarea><div id="chips"></div><div class="go"><button id="tNo">Vazgeç</button><button class="ok" id="tOk">Ekle</button></div></dialog>
-<dialog id="dList"><h2>Çizimlerim</h2><ul id="list"></ul><p id="bP" role="status"></p><div class="go" style="margin-bottom:10px"><button id="bIn">Yedekten yükle</button><button id="bOut">Yedek al</button></div><input type="file" id="bF" accept=".json,.txt,application/json,text/plain" hidden><div class="go"><button id="lNo">Kapat</button><button class="ok" id="lNew">Yeni çizim</button></div></dialog>
+<dialog id="dList"><h2>Çizimlerim</h2><ul id="list"></ul><div id="esit" hidden><p id="eP" role="status"></p><button id="eB"></button></div><p id="bP" role="status"></p><div class="go" style="margin-bottom:10px"><button id="bIn">Yedekten yükle</button><button id="bOut">Yedek al</button></div><input type="file" id="bF" accept=".json,.txt,application/json,text/plain" hidden><div class="go"><button id="lNo">Kapat</button><button class="ok" id="lNew">Yeni çizim</button></div></dialog>
 <dialog id="dPic"><h2>Çizimin resmi</h2><img id="pic" alt="Çizimin resmi"><p id="picP">Resme basılı tutup da kaydedebilir veya paylaşabilirsin.</p><div class="go"><button id="pNo">Kapat</button><button class="ok" id="pOk">Resmi indir</button></div></dialog>
 <script>
 {
@@ -170,29 +171,64 @@ function sample(){
   {id:'c1',t:'col',x:4700,y:250,w:300,h:500},{id:'c2',t:'col',x:1850,y:2250,w:300,h:300},
   {id:'g1',t:'tag',x:2500,y:1200,s:'Salon'},{id:'t1',t:'text',x:2000,y:600,s:'Tavan h: 2,70 m'}]}
 }
-let doc,hist=[],hi=0,cloud=null;const saved={};
+let doc,hist=[],hi=0,cloud=null,saved={};
 function status(){$('stat').textContent=memOnly?'Cihaza kaydedilemiyor':doc.sample?'Örnek':saved[doc.id]===doc.upd?'Hesabına kaydedildi':'Tablete kaydedildi'}
-function open(d){closePad();doc=d;sel=null;hist=[JSON.stringify(d.items)];hi=0;$('name').value=d.name;prefs.last=d.id;savePrefs();fit();ui()}
+function cizAc(d){closePad();doc=d;sel=null;hist=[JSON.stringify(d.items)];hi=0;$('name').value=d.name;prefs.last=d.id;savePrefs();fit();ui()}
 function store(){if(doc.sample){delete doc.sample;doc.id=uid();if(doc.name==='Örnek çizim'){doc.name='Çizim 1';$('name').value=doc.name}prefs.last=doc.id;savePrefs()}
  doc.upd=Math.max(Date.now(),doc.upd+1);S[doc.id]=doc;lsSet(PRE+doc.id,JSON.stringify(doc));status();push()}
 function commit(){const j=JSON.stringify(doc.items);if(j===hist[hi])return;hist.length=hi+1;hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();ui()}
 function step(n){closePad();if(hi+n<0||hi+n>=hist.length)return;hi+=n;doc.items=JSON.parse(hist[hi]);sel=null;store();ui()}
 function newDoc(){let n=live().length+1;const names=new Set(live().map(d=>d.name));while(names.has('Çizim '+n))n++;
- const d={id:uid(),name:'Çizim '+n,upd:Date.now(),items:[]};if(doc&&doc.layers){d.layers=JSON.parse(JSON.stringify(doc.layers));for(const k in d.layers)delete d.layers[k].h}S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));open(d);push()}
-let pT,busy=false;
-function push(ms=1500){if(!cloud)return;clearTimeout(pT);pT=setTimeout(flush,ms)}
-async function flush(){if(busy||!cloud)return push();busy=true;let bad=false;
- for(const d of Object.values(S)){if(d.sample||saved[d.id]>=d.upd)continue;const u=d.upd;
-  try{await cloud.db.doc(cloud.base+'/'+d.id).set({id:d.id,upd:u,del:!!d.del,json:JSON.stringify(d)});saved[d.id]=u}catch(e){bad=true}}
- busy=false;status();if(bad)push(30000);else if(Object.values(S).some(d=>!d.sample&&!(saved[d.id]>=d.upd)))push()}
-async function pull(db,base){const r=await db.collection(base).get();if(r.metadata&&r.metadata.fromCache)throw 0;
- let re=false;for(const q of r.docs){const v=q.data();let d;try{d=JSON.parse(v.json)}catch(e){continue}
-  saved[d.id]=v.upd;const l=S[d.id];if(!l||v.upd>l.upd){S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));if(d.id===doc.id)re=true}}
- cloud={db,base};
- if(re&&!act){if(S[doc.id].del)live()[0]?open(live()[0]):newDoc();else open(S[doc.id])}else if(doc.sample&&live()[0])open(live()[0]);
- status();push(200)}
-async function connect(){try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
-  const id=await user.id();if(!id)return;const go=()=>pull(db,'data/users/'+id).catch(()=>setTimeout(go,20000));go()}catch(e){}}
+ const d={id:uid(),name:'Çizim '+n,upd:Date.now(),items:[]};if(doc&&doc.layers){d.layers=JSON.parse(JSON.stringify(doc.layers));for(const k in d.layers)delete d.layers[k].h}S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));cizAc(d);push()}
+/* ---------- eşitleme (Firebase) ----------
+   Çizim önce her zaman cihaza yazılır, sonra hesaba gider. users/<uid>/cizimler/<id> = {id,upd,del,json,at}
+   saved[id]: hesapta olduğunu bildiğimiz son sürüm. Aynı çizim iki yerde değişmişse yenisi kalır, öbürü kopya olur.
+   FB gizli değildir; kimin okuyup yazacağını Firebase'deki kurallar belirler. */
+const FB={apiKey:'AIzaSyB8Sv8x8zsy2_ub7kTHgGhufzVRzZNE3Cg',authDomain:'saha-olcu.firebaseapp.com',projectId:'saha-olcu',appId:'1:136450791730:web:0b994c582587995a04df2b'};
+const FBV='https://www.gstatic.com/firebasejs/12.14.0/';
+let fb=null,fbOn=false,busy=false,pulling=false,pT,lT,esErr='',esAt=0;
+const dirty=d=>!d.sample&&!(saved[d.id]>=d.upd),keepSaved=()=>lsSet('olcu-esit',JSON.stringify({uid:cloud.uid,s:saved}));
+const mesgul=()=>act||pad||document.querySelector('dialog[open]:not(#dList)');
+const cRef=id=>fb.s.doc(fb.db,'users',cloud.uid,'cizimler',id);
+const esFail=e=>{esErr=e&&e.code==='permission-denied'?'izin':'ag'};
+function push(ms=1500){if(!cloud||!cloud.ready)return;clearTimeout(pT);pT=setTimeout(flush,ms)}
+async function flush(){if(!cloud||!cloud.ready)return;if(busy)return push();busy=true;const me=cloud;let bad=false,late=false;
+ for(const d of Object.values(S)){if(!dirty(d))continue;const u=d.upd,base=saved[d.id]||0,v={id:d.id,upd:u,del:!!d.del,json:JSON.stringify(d)},ref=cRef(d.id);
+  try{const ok=await fb.s.runTransaction(fb.db,async t=>{const q=await t.get(ref),cur=q.exists()?q.data().upd:0;if(cur===u)return true;if(cur>base)return false;t.set(ref,{...v,at:fb.s.serverTimestamp()});return true});
+   if(cloud!==me)break;if(ok){saved[d.id]=u;keepSaved();esErr='';esAt=Date.now()}else late=true}catch(e){if(cloud===me)esFail(e);bad=true;break}}
+ busy=false;esUi();if(cloud!==me)return;
+ if(late){me.at=null;pull(200)}else if(bad)push(30000);else if(Object.values(S).some(dirty))push()}
+function pull(ms=0){if(!cloud)return;clearTimeout(lT);lT=setTimeout(pullNow,ms)}
+async function pullNow(){const me=cloud;if(!me)return;if(pulling||mesgul())return pull(5000);pulling=true;let next=60000;
+ try{const c=fb.s.collection(fb.db,'users',me.uid,'cizimler'),r=await fb.s.getDocs(me.at?fb.s.query(c,fb.s.where('at','>',me.at)):c);
+  if(cloud!==me)return;if(mesgul())next=5000;else{merge(r.docs.map(q=>q.data()),me);me.ready=true;esErr='';esAt=Date.now();push(200)}}
+ catch(e){if(cloud===me)esFail(e);next=30000}
+ finally{pulling=false;esUi();if(cloud)pull(cloud===me?next:0)}}
+function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers])===JSON.stringify([b.name,b.items,b.layers]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
+ for(const v of vs){let d;try{d=JSON.parse(v.json)}catch(e){continue}if(!d||d.id!==v.id||!Array.isArray(d.items))continue;
+  const l=S[d.id],base=saved[d.id]||0;
+  if(l&&dirty(l)&&v.upd>base&&v.upd!==l.upd&&!same(l,d)){const o=v.upd>l.upd?l:d,id=o.id+'-'+o.upd.toString(36);
+   if(!o.del&&!S[id]){put({...JSON.parse(JSON.stringify(o)),id,name:o.name.slice(0,46)+' (diğer kayıt)'});n++}}
+  if(!l||v.upd>l.upd){put(d);if(d.id===doc.id)re=true}
+  saved[d.id]=Math.max(base,v.upd);if(v.at&&(!me.at||v.at.toMillis()>me.at.toMillis()))me.at=v.at}
+ keepSaved();
+ if(re){if(S[doc.id].del)live()[0]?cizAc(live()[0]):newDoc();else cizAc(S[doc.id])}else if(doc.sample&&live()[0])cizAc(live()[0]);
+ if($('dList').open)listUi();if(n)toast('Aynı çizim iki cihazda değişmiş. İkisi de listede duruyor.')}
+async function connect(){if(!FB||framed()||fbOn)return;fbOn=true;esUi();
+ try{const[a,u,s]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(FBV+'firebase-'+n+'.js'))),app=a.initializeApp(FB),auth=u.getAuth(app);auth.languageCode='tr';fb={u,s,auth,db:s.getFirestore(app)};
+  u.onAuthStateChanged(auth,x=>{fb.ok=true;if(x&&cloud&&cloud.uid===x.uid)return;clearTimeout(pT);clearTimeout(lT);esErr='';esAt=0;saved={};cloud=x?{uid:x.uid,mail:x.email}:null;
+   if(cloud){try{const j=JSON.parse(lsGet('olcu-esit')||'{}');if(j.uid===x.uid)saved=j.s||{}}catch(e){}pull()}esUi()})}
+ catch(e){fbOn=false;setTimeout(connect,30000)}}
+function esUi(){status();$('esit').hidden=!FB||framed();const b=$('eB'),n=Object.values(S).filter(dirty).length;b.hidden=!fb||!fb.ok;delete b.dataset.s;
+ b.textContent=cloud?'Çıkış yap':'Google ile giriş yap';
+ $('eP').textContent=!fb||!fb.ok?'Eşitleme için internete bağlan.':!cloud?'Çizimler yalnızca bu cihazda. Diğer cihazlarda da görmek için giriş yap.':
+  cloud.mail+': '+(esErr==='izin'?'bu hesabın eşitleme izni yok.':(n?n+' çizim gönderilmeyi bekliyor':esAt?'hepsi eşitlendi, '+new Date(esAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'eşitleniyor')+(esErr?'. İnternet gelince devam eder.':'.'))}
+$('eB').onclick=async()=>{const b=$('eB');
+ if(cloud){if(b.dataset.s)return fb.u.signOut(fb.auth);b.dataset.s=1;b.textContent='Çıkılsın mı?';setTimeout(()=>{if(b.dataset.s)esUi()},3000);return}
+ try{await fb.u.signInWithPopup(fb.auth,new fb.u.GoogleAuthProvider())}catch(e){const c=e&&e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;
+  $('eP').textContent=c==='auth/popup-blocked'?'Chrome giriş penceresini engelledi. İzin verip tekrar dene.':c==='auth/network-request-failed'?'İnternet yok, giriş yapılamadı.':'Giriş yapılamadı ('+(c||e)+').'}};
+const esGel=()=>{if(document.visibilityState==='visible'){connect();if(cloud&&Date.now()-esAt>10000)pull()}};
+document.addEventListener('visibilitychange',esGel);addEventListener('online',()=>{connect();pull(500)});
 /* ---------- ölçü yazımı ---------- */
 const F={m:1000,cm:10,mm:1};
 const num=(mm,u=prefs.unit)=>{const v=mm/F[u],max=u==='m'?3:u==='cm'?1:0;return v.toLocaleString('tr-TR',{minimumFractionDigits:u==='m'?2:0,maximumFractionDigits:max,useGrouping:false})};
@@ -616,11 +652,11 @@ $('finger').onclick=()=>{prefs.finger=!prefs.finger;savePrefs();ui()};
 $('name').onchange=e=>{doc.name=e.target.value.trim()||'Adsız çizim';e.target.value=doc.name;store()};
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 function listUi(){const ul=$('list');ul.textContent='';for(const d of live()){const li=document.createElement('li'),mk=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);if(c)b.className=c;li.append(b);return b};
-  const o=mk(d.name,()=>{$('dList').close();open(S[d.id])}),s=document.createElement('small');s.textContent=new Date(d.upd).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(d.id===doc.id?', açık':'');o.append(s);
+  const o=mk(d.name,()=>{$('dList').close();cizAc(S[d.id])}),s=document.createElement('small');s.textContent=new Date(d.upd).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(d.id===doc.id?', açık':'');o.append(s);
   mk('Kopyala',()=>{const c=JSON.parse(JSON.stringify(d));c.id=uid();c.name=(d.name+' kopya').slice(0,60);c.upd=Date.now();S[c.id]=c;lsSet(PRE+c.id,JSON.stringify(c));push();listUi()});
-  mk('Sil',b=>{if(b.dataset.s){const t={id:d.id,name:d.name,upd:Math.max(Date.now(),d.upd+1),del:true,items:[]};S[d.id]=t;lsSet(PRE+d.id,JSON.stringify(t));push();if(doc.id===d.id)live()[0]?open(live()[0]):newDoc();listUi()}else{b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Sil'}},3000)}},'del');ul.append(li)}
+  mk('Sil',b=>{if(b.dataset.s){const t={id:d.id,name:d.name,upd:Math.max(Date.now(),d.upd+1),del:true,items:[]};S[d.id]=t;lsSet(PRE+d.id,JSON.stringify(t));push();if(doc.id===d.id)live()[0]?cizAc(live()[0]):newDoc();listUi()}else{b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Sil'}},3000)}},'del');ul.append(li)}
  if(!ul.children.length){const li=document.createElement('li');li.textContent='Henüz kayıtlı çizim yok.';li.style.padding='16px 0';ul.append(li)}}
-$('all').onclick=()=>{closePad();$('bP').textContent='';listUi();$('dList').showModal()};$('lNo').onclick=()=>$('dList').close();$('lNew').onclick=()=>{$('dList').close();tool='wall';newDoc()};
+$('all').onclick=()=>{closePad();$('bP').textContent='';listUi();esUi();$('dList').showModal();esGel()};$('lNo').onclick=()=>$('dList').close();$('lNew').onclick=()=>{$('dList').close();tool='wall';newDoc()};
 function areaUi(){const q=areas(),b=$('aBody');b.textContent='';$('aShow').checked=prefs.area;$('aCopy').hidden=!q.rooms.length;const P=t=>{const e=document.createElement('p');e.textContent=t;b.append(e)};
  if(!window.polygonClipping)return P('Alan hesabı yükleniyor, birazdan tekrar aç. İnternet bağlantısı gerekir.');
  if(!q.rooms.length)return P(q.bad?'Bu çizimde alan hesaplanamadı. Üst üste binen duvar olup olmadığına bak.':'Kapalı oda yok. Duvarlar köşelerde birleşip odayı kapatınca alan kendiliğinden çıkar.');
@@ -737,13 +773,13 @@ $('bIn').onclick=()=>$('bF').click();
 $('bF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let q;try{q=JSON.parse(await f.text());q=q.olcuYedek&&q.docs.filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&Number.isFinite(d.upd)&&Array.isArray(d.items)&&!d.del)}catch(x){}
  if(!q||!q.length)return bSay('Bu dosya çizim yedeği değil.');let n=0;
  for(const d of q){const l=S[d.id];if(l&&!l.del&&l.upd>=d.upd)continue;if(l&&l.del)d.upd=Math.max(d.upd,l.upd+1);S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d));n++}
- if(S[doc.id]&&S[doc.id]!==doc)open(S[doc.id]);else if(doc.sample&&live()[0])open(live()[0]);push(200);listUi();bSay(n?n+' çizim yüklendi.':'Yedektekiler zaten burada.')};
+ if(S[doc.id]&&S[doc.id]!==doc)cizAc(S[doc.id]);else if(doc.sample&&live()[0])cizAc(live()[0]);push(200);listUi();bSay(n?n+' çizim yüklendi.':'Yedektekiler zaten burada.')};
 /* ---------- başlat ---------- */
 let first=true;const size=()=>{const r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(first&&W){first=false;fit()}cancelAnimationFrame(raf);paint()},ro=new ResizeObserver(size);
-open((S[prefs.last]&&!S[prefs.last].del&&S[prefs.last])||live()[0]||sample());
+cizAc((S[prefs.last]&&!S[prefs.last].del&&S[prefs.last])||live()[0]||sample());
 size();ro.observe(stage);connect();
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;$('pOk').hidden=!dl&&framed()},()=>{})}catch(e){}
-loadPC();addEventListener('online',()=>{push(500);loadPC()});
+loadPC();addEventListener('online',loadPC);
 const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap';l.onload=()=>document.fonts.load('600 17px Barlow').then(draw,()=>{});document.head.append(l);
 /* internetsiz açılma: sw.js */
 if('serviceWorker'in navigator&&isSecureContext&&!framed())navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!prefs.cevrimdisi){prefs.cevrimdisi=1;savePrefs();toast('Program artık internetsiz de açılır.')}}).catch(()=>{});
