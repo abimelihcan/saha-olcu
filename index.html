@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>Saha ölçü çizimi</title>
+<link rel="manifest" href="uygulama.webmanifest">
+<meta name="theme-color" content="#0e2d73">
+<link rel="icon" href="simge-192.png">
 <meta name="claude:search" content="Tablet için basit ölçü krokisi ve çizim programı. Parmakla veya kalemle duvar, oda, kolon, kapı, pencere, ölçü çizgisi, serbest çizim ve not eklenir; duvarlar çift çizgidir ve ölçü içten içe alınır; ölçüler çizerken kendiliğinden yazılır, rakama dokununca büyük tuş takımıyla düzeltilir ve çizgi o boya gelir. Odaların net iç alanı ve toplam alan otomatik hesaplanır. Beyaz kareli kağıt, mavi araç çubuğu, kırmızı ölçüler. Diğer adları: kroki, rölöve, kat planı çizimi, floor plan sketch, site measurement app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
@@ -742,6 +745,8 @@ size();ro.observe(stage);connect();
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;$('pOk').hidden=!dl&&framed()},()=>{})}catch(e){}
 loadPC();addEventListener('online',()=>{push(500);loadPC()});
 const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap';l.onload=()=>document.fonts.load('600 17px Barlow').then(draw,()=>{});document.head.append(l);
+/* internetsiz açılma: sw.js */
+if('serviceWorker'in navigator&&isSecureContext&&!framed())navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!prefs.cevrimdisi){prefs.cevrimdisi=1;savePrefs();toast('Program artık internetsiz de açılır.')}}).catch(()=>{});
 }
 </script>
 </body>
