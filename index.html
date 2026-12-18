@@ -111,6 +111,7 @@ dialog label{display:flex;gap:10px;align-items:center;min-height:44px;margin-top
 #fI{display:block;max-width:100%;max-height:70vh;margin:auto}#klB{margin:0;padding:0;list-style:none}#klB li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:58px}
 #klB button{min-height:58px;padding:6px 8px;font-weight:600;color:var(--blue);white-space:nowrap}#klB button:first-child{flex:1;display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink);font-size:17px;white-space:normal;overflow-wrap:anywhere}
 #klB b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#c2410c;color:#fff;font-size:15px}#klB .ok b{background:#fff;color:#0a8043;border:2.5px solid #0a8043}#klB small{display:block;font-size:14px;font-weight:500;color:#4b556b}
+#dTk{width:min(560px,calc(100vw - 32px))}#tkB ul{margin:10px 0 0;padding:0;list-style:none}#tkB li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-top:1px solid var(--line);padding:6px 0}#tkB li>span{flex:1 1 150px;font-size:17px;font-weight:600;overflow-wrap:anywhere}#tkB .seg{flex:0 0 236px}#tkB li .lnk{flex-basis:100%;margin:0;text-align:left}#tkB .seg button[data-v=t][aria-pressed=true]{background:#0a8043;border-color:#0a8043}#tkB .seg button[data-v=e][aria-pressed=true]{background:var(--red);border-color:var(--red)}#tkB .seg button[data-v=y][aria-pressed=true]{background:#4b556b;border-color:#4b556b}#tkB .seg button:disabled{opacity:.35}#tkB p{margin:0 0 6px}#tkB td{white-space:nowrap}#tkB td:first-child{white-space:normal;overflow-wrap:anywhere}#tkB td button{min-height:48px;font-size:17px}#tkF{display:flex;gap:8px;margin-top:12px}#tkF input{flex:1;min-width:0;height:50px;padding:0 10px;border:2px solid var(--line);border-radius:8px;font-size:17px;-webkit-user-select:text;user-select:text}#tkF button{min-height:50px;padding:0 16px;border-radius:8px;background:var(--soft);font-weight:600}
 #pic{display:block;max-width:100%;max-height:56vh;margin:auto;border:1px solid var(--line)}
 dialog p{margin:10px 0 0;font-size:15px}
 #esit{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--soft)}#esit[hidden]{display:none}#eP{flex:1;margin:0;overflow-wrap:anywhere}#eB{min-height:48px;padding:0 12px;font-weight:700;color:var(--blue)}
@@ -168,6 +169,7 @@ dialog p{margin:10px 0 0;font-size:15px}
  </section>
 </main>
 <dialog id="dOda"><h2 id="oT"></h2><div id="oBody"></div><div class="go"><button id="oAd"></button><button class="ok" id="oOk">Tamam</button></div></dialog>
+<dialog id="dTk"><h2 id="tkT"></h2><div id="tkB"></div><form id="tkF"><input id="tkI" maxlength="40" autocomplete="off" aria-label="Yeni madde" placeholder="Başka madde yaz"><button>Ekle</button></form><div class="go"><button id="tkA"></button><button class="ok" id="tkOk">Tamam</button></div></dialog>
 <dialog id="dKol"><h2 id="gT"></h2><div id="gBody"></div><div class="go"><button id="gYak">Yakından göster</button><button class="ok" id="gOk">Tamam</button></div></dialog>
 <dialog id="dPr"><form id="prO"><h2 id="prT"></h2><p id="prA"></p><div id="prF"></div><p id="prH" role="status"></p><div class="go"><button type="button" id="prNo">Vazgeç</button><button class="ok" id="prOk">Kaydet</button></div></form></dialog>
 <dialog id="dKar"><h2>Projeyle karşılaştırma</h2><div id="qBody"></div><div class="go"><button class="ok" id="qOk">Tamam</button></div></dialog>
@@ -181,7 +183,7 @@ dialog p{margin:10px 0 0;font-size:15px}
 <dialog id="dFoto"><img id="fI" alt="Kusur fotoğrafı"><div class="go" style="grid-template-columns:1fr 1fr 1.6fr"><button id="fDel">Sil</button><button id="fInd">İndir</button><button class="ok" id="fKapat">Kapat</button></div></dialog>
 <dialog id="dKL"><h2 id="klT"></h2><p id="klP" style="margin:0 0 10px"></p><ul id="klB"></ul><div class="go"><button id="klCopy">Listeyi kopyala</button><button class="ok" id="klNo">Kapat</button></div></dialog>
 <dialog id="dPic"><h2>Çizimin resmi</h2><img id="pic" alt="Çizimin resmi"><p id="picP">Resme basılı tutup da kaydedebilir veya paylaşabilirsin.</p><div class="go" style="grid-template-columns:1fr 1.3fr 1.6fr"><button id="pNo">Kapat</button><button id="pRap">Rapor</button><button class="ok" id="pOk">Resmi indir</button></div></dialog>
-<dialog id="dRap"><h2>Ölçüm raporu</h2><div id="rF"><label>Ölçüm tarihi<input type="date" id="rT"></label><label>Ölçümü yapan<input id="rAd" maxlength="60" autocomplete="off"></label><label>Unvan<input id="rUn" maxlength="60" autocomplete="off"></label></div><label><input type="checkbox" id="rOda">Oda oda ölçüler</label><label><input type="checkbox" id="rMet">Metraj</label><label id="rProL"><input type="checkbox" id="rPro">Projeyle karşılaştırma</label><label><input type="checkbox" id="rKus"><span id="rKT"></span></label><label id="rGidL"><input type="checkbox" id="rGid">Giderilen kusurlar da girsin</label><p id="rP"></p><p id="rHata" role="status"></p><div class="go" style="grid-template-columns:1fr 1.3fr 1.6fr"><button id="rNo">Kapat</button><button id="rPdf">PDF</button><button class="ok" id="rWord">Word indir</button></div></dialog>
+<dialog id="dRap"><h2>Ölçüm raporu</h2><div id="rF"><label>Ölçüm tarihi<input type="date" id="rT"></label><label>Ölçümü yapan<input id="rAd" maxlength="60" autocomplete="off"></label><label>Unvan<input id="rUn" maxlength="60" autocomplete="off"></label></div><label><input type="checkbox" id="rOda">Oda oda ölçüler</label><label><input type="checkbox" id="rMet">Metraj</label><label id="rProL"><input type="checkbox" id="rPro">Projeyle karşılaştırma</label><label id="rTesL"><input type="checkbox" id="rTes">Teslim kontrol listesi</label><label><input type="checkbox" id="rKus"><span id="rKT"></span></label><label id="rGidL"><input type="checkbox" id="rGid">Giderilen kusurlar da girsin</label><p id="rP"></p><p id="rHata" role="status"></p><div class="go" style="grid-template-columns:1fr 1.3fr 1.6fr"><button id="rNo">Kapat</button><button id="rPdf">PDF</button><button class="ok" id="rWord">Word indir</button></div></dialog>
 <div id="rap"></div>
 <script>
 {
@@ -241,7 +243,7 @@ async function pullNow(){const me=cloud;if(!me)return;if(pulling||mesgul())retur
   if(cloud!==me)return;if(mesgul())next=5000;else{merge(r.docs.map(q=>q.data()),me);me.ready=true;esErr='';esAt=Date.now();push(200)}}
  catch(e){if(cloud===me)esFail(e);next=30000}
  finally{pulling=false;esUi();if(cloud)pull(cloud===me?next:0)}}
-function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers,a.yer,a.th,a.sn])===JSON.stringify([b.name,b.items,b.layers,b.yer,b.th,b.sn]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
+function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers,a.yer,a.th,a.sn,a.tk])===JSON.stringify([b.name,b.items,b.layers,b.yer,b.th,b.sn,b.tk]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
  for(const v of vs){let d;try{d=JSON.parse(v.json)}catch(e){continue}if(!d||d.id!==v.id||!Array.isArray(d.items))continue;
   const l=S[d.id],base=saved[d.id]||0;
   if(l&&dirty(l)&&v.upd>base&&v.upd!==l.upd&&!same(l,d)){const o=v.upd>l.upd?l:d,id=o.id+'-'+o.upd.toString(36);
@@ -504,7 +506,7 @@ const rA=g=>{let A=0;for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length
  pA=p=>rA(p[0])-p.slice(1).reduce((t,h)=>t+rA(h),0),inR=(q,g)=>{let k=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const a=g[i],b=g[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])k=!k}return k},inP=(q,p)=>inR(q,p[0])&&!p.slice(1).some(h=>inR(q,h));
 const m2=v=>(v/1e6).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m²';
 let aKey=null,AR={rooms:[],net:0,cut:0,out:0};
-function areas(){const PC=window.polygonClipping;if(!PC||act)return AR;const its=doc.items.filter(i=>/^(wall|col|tag|text|dim)$/.test(i.t)),key=JSON.stringify(its,(k,v)=>k==='bw'||k==='bh'?undefined:v);if(key===aKey)return AR;aKey=key;AR={rooms:[],net:0,cut:0,out:0};
+function areas(){const PC=window.polygonClipping;if(!PC||act)return AR;const its=doc.items.filter(i=>/^(wall|col|tag|text|dim)$/.test(i.t)),key=JSON.stringify(its,(k,v)=>k==='bw'||k==='bh'||k==='tk'?undefined:v);if(key===aKey)return AR;aKey=key;AR={rooms:[],net:0,cut:0,out:0};
  const ws=its.filter(i=>i.t==='wall');if(ws.length<3)return AR;
  try{const m=geo(doc.items),rd=g=>g.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),bd=ws.map(w=>{const g=m.get(w.id),q=g.poly.map(p=>[...p]);
    for(const[e,i,j,s]of[['a',0,3,-5],['b',1,2,5]])if(dist(q[j],[w[e][0]+g.n[0]*g.T,w[e][1]+g.n[1]*g.T])<1)for(const n of[i,j])q[n]=[q[n][0]+g.d[0]*s,q[n][1]+g.d[1]*s];return[rd(q)]});
@@ -645,7 +647,7 @@ const TOOLS=[['sel','Seç','<path d="M5 3l14 8-6 2-3 6z"/>'],['wall','Duvar','<p
 const HINT={wall:'Duvarı çizmek için sürükle.',room:'Odayı çizmek için köşeden köşeye sürükle.',dim:'Ölçünün başından sonuna sürükle, duvara kendi yapışır.',line:'Çizgi için sürükle.',door:'Kapının yerine, duvarın üstüne dokun.',win:'Pencerenin yerine, duvarın üstüne dokun.',col:'Kolonun yerine dokun, son girdiğin ölçüyle gelir.',text:'Notun yerine dokun.',kus:'Kusurun yerine dokun.',era:'Silmek istediğine dokun.',sel:'Düzenlemek istediğine dokun.',pen:''};
 let tool='wall';
 $('tools').innerHTML=TOOLS.map(t=>`<button id="t-${t[0]}" data-t="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg><span>${t[1]}</span></button>`).join('');
-$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;closePad();if(b.dataset.t==='lay'){if(tool==='paste')endPaste();layPal=null;layUi();return $('dLay').showModal()}tool=b.dataset.t;sel=null;ui();if(HINT[tool])toast(HINT[tool])};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;closePad();if(b.dataset.t==='lay'){if(tool==='paste')endPaste();layPal=null;layUi();return $('dLay').showModal()}tkBek=null;tool=b.dataset.t;sel=null;ui();if(HINT[tool])toast(HINT[tool])};
 /* ---------- kopyala, yapıştır, döndür ---------- */
 let clip=null,back='sel';
 const KIND={wall:'Duvar',line:'Çizgi',dim:'Ölçü',pen:'Çizim',col:'Kolon',door:'Kapı',win:'Pencere',text:'Not',kus:'Kusur'};
@@ -704,13 +706,14 @@ function ui(){for(const b of $('tools').children)b.setAttribute('aria-pressed',b
  else if(!s&&/^(pen|line|dim|text)$/.test(tool)&&$('pad').hidden){const c=prefs[ckey()];if(barM==='pal'||((tool==='pen'||tool==='line')&&W>620))B.push(palette(c,'dot'));else B.push(`<button data-a="pal">Renk<i style="background:${c||lay((tool==='dim'?dimLay():curLay())||(tool==='pen'?'line':tool)).c||DEF[tool]||INK}"></i></button>`)}
  if(!s&&tool==='dim'&&$('pad').hidden&&!barM)B.push((W<=620?'<button data-a="chk">Ölçü kontrolü</button>':'')+(ownIds().length?'<button data-a="dl">Katman: '+esc(layName(dimLay()||'dim'))+'</button>':'')+'<button data-a="dnew">+ Yeni ölçü katmanı</button>'+(others().length?'<button data-a="solo">'+(solo()?'Bütün ölçüleri göster':'Yalnız bunu göster')+'</button>':''));
  if(!s&&curLay()&&/^(wall|room|door|win|col|line|pen|text)$/.test(tool)&&$('pad').hidden)B.push('<button data-a="curoff">Katman: '+esc(layName(curLay()))+' ✕</button>');
- if(!s&&tool==='kus'&&$('pad').hidden){const n=kusOpen(doc);B.push('<button data-a="kl">Kusur listesi'+(kusL(doc).length?': '+n+' açık':'')+'</button>')}
+ if(!s&&tool==='kus'&&tkBek)B.push('<span>'+esc(tkBek.ad)+': kusurun yerine dokun</span><button data-a="tkv">Vazgeç</button>');
+ else if(!s&&tool==='kus'&&$('pad').hidden){const n=kusOpen(doc);B.push('<button data-a="kl">Kusur listesi'+(kusL(doc).length?': '+n+' açık':'')+'</button>')}
  $('bar').innerHTML=B.join('');draw()}
 $('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s0=sel&&get(sel);
  if('c' in b.dataset){const c=b.dataset.c||null;barM=null;if(s0){if(c)s0.c=c;else delete s0.c;commit()}else{prefs[ckey()]=c;savePrefs()}return ui()}
  if('ly' in b.dataset){barM=null;if(s0){if(b.dataset.ly)s0.ly=b.dataset.ly;else delete s0.ly;if(hid(s0)){sel=null;toast('Gizli katmana taşındı.')}commit()}return ui()}
  if('dl' in b.dataset){barM=null;pickDim(b.dataset.dl);return}
- if(b.dataset.a==='dnew')return newDim();if(b.dataset.a==='chk')return chkOpen();if(b.dataset.a==='kl')return klAc();
+ if(b.dataset.a==='dnew')return newDim();if(b.dataset.a==='chk')return chkOpen();if(b.dataset.a==='kl')return klAc();if(b.dataset.a==='tkv')return tkDon();
  if(b.dataset.a==='solo'){const h=!solo();for(const k of others())setLay(k,{h});if(h)setLay(dimLay()||'dim',{h:null});return ui()}
  if(b.dataset.a==='pal'||b.dataset.a==='lay'||b.dataset.a==='dl'){barM=b.dataset.a;return ui()}
  if(b.dataset.a==='curoff'){delete doc.cur;delete doc.curD;store();toast('Yeni çizdiklerin kendi katmanına gidecek.');return ui()}
@@ -790,7 +793,7 @@ function askName(q){tx={tag:q.tag,at:q.at,room:true};chips(RN);$('txtT').textCon
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){const t=$('txt');if(tx.room||tx.layer!=null){t.value=b.dataset.s;return}t.value+=(t.value&&!/\s$/.test(t.value)?' ':'')+b.dataset.s;t.focus()}};
 function askText(o){tx=o;chips(CH);$('txtT').textContent='Not yaz';$('txt').value=o.s||'';$('tOk').textContent=o.id?'Kaydet':'Ekle';$('dText').showModal();$('txt').focus()}
 $('tNo').onclick=()=>{$('dText').close();if(tx&&tx.back)tx.back()};
-$('tOk').onclick=()=>{const s=$('txt').value.trim();$('dText').close();if(tx.layer!=null)return saveLay(tx.layer,s);if(tx.room){const q=tx.tag&&get(tx.tag.id),n=s.replace(/\s+/g,' ').slice(0,40);if(q){if(n||q.h||q.pr)q.s=n;else remove(q.id)}else if(n)doc.items.push({id:uid(),t:'tag',x:Math.round(tx.at[0]),y:Math.round(tx.at[1]),s:n})}else if(tx.id){const q=get(tx.id);if(q){if(s)q.s=s;else remove(q.id)}}else if(s)put({id:uid(),t:'text',x:tx.x,y:tx.y,s,...(prefs.ctext?{c:prefs.ctext}:{})});commit();ui();if(tx.back)tx.back()};
+$('tOk').onclick=()=>{const s=$('txt').value.trim();$('dText').close();if(tx.layer!=null)return saveLay(tx.layer,s);if(tx.room){const q=tx.tag&&get(tx.tag.id),n=s.replace(/\s+/g,' ').slice(0,40);if(q){if(n||q.h||q.pr||q.tk)q.s=n;else remove(q.id)}else if(n)doc.items.push({id:uid(),t:'tag',x:Math.round(tx.at[0]),y:Math.round(tx.at[1]),s:n})}else if(tx.id){const q=get(tx.id);if(q){if(s)q.s=s;else remove(q.id)}}else if(s)put({id:uid(),t:'text',x:tx.x,y:tx.y,s,...(prefs.ctext?{c:prefs.ctext}:{})});commit();ui();if(tx.back)tx.back()};
 /* ---------- dokunma ---------- */
 function hit(sx,sy){const p=toW(sx,sy),r=20/V.s,KL=cols(),I=shown().filter(i=>i.t!=='dim'||!kolGiz(i,KL));
  for(const i of [...I].reverse())if(i.t==='kus'&&Math.hypot(i.x*V.s+V.x-sx,i.y*V.s+V.y-sy)<22)return i;
@@ -885,7 +888,7 @@ let kD=null,kUrl=[],fNow=null,kTok=0;
 const kGet=()=>kD&&S[kD.doc]&&S[kD.doc].items.find(i=>i.id===kD.id);
 function kKeep(){if(!kD)return;if(doc.id===kD.doc){commit();ui()}else{const d=S[kD.doc];d.upd=Math.max(Date.now(),d.upd+1);lsSet(PRE+d.id,JSON.stringify(d));push()}}
 function kSave(){const i=kGet();if(!i)return;const s=$('kS').value.trim().slice(0,1000);if(s)i.s=s;else delete i.s;if($('kOk').checked)i.ok=1;else delete i.ok;kKeep()}
-function kusYeni(p){const o={id:uid(),t:'kus',no:kusL(doc).reduce((m,i)=>Math.max(m,i.no||0),0)+1,x:Math.round(p[0]),y:Math.round(p[1])};put(o,true);commit();kusAc(get(o.id),true)}
+function kusYeni(p){const o={id:uid(),t:'kus',no:kusL(doc).reduce((m,i)=>Math.max(m,i.no||0),0)+1,x:Math.round(p[0]),y:Math.round(p[1])},b=tkBek;if(b&&b.doc===doc.id){o.tur=b.tur;o.s=b.ad}put(o,true);if(b&&b.doc===doc.id)tkYaz(b.y,b.k,'e:'+o.id);commit();kusAc(get(o.id),true)}
 function kusAc(i,yeni){if(!i)return;sel=null;kD={doc:doc.id,id:i.id};const o=odaOf(i);$('kT').textContent='Kusur '+i.no+(o?', '+o:'');$('kS').value=i.s||'';$('kOk').checked=!!i.ok;$('kP').textContent='';const b=$('kDel');delete b.dataset.s;b.textContent=yeni?'Vazgeç':'Sil';b.dataset.y=yeni?1:'';kTur(i);kFoto();$('dKus').showModal();$('kTamam').focus()}
 function kTur(i){$('kC').innerHTML=KT.map(t=>`<button data-s="${t}" aria-pressed="${t===i.tur}">${t}</button>`).join('')}
 $('kC').onclick=e=>{const b=e.target.closest('button'),i=kGet();if(!b||!i)return;if(i.tur===b.dataset.s)delete i.tur;else i.tur=b.dataset.s;kTur(i);kSave()};
@@ -902,7 +905,7 @@ for(const[b,f]of[['kCam','kFC'],['kGal','kFG']]){$(b).onclick=()=>{kSave();$(f).
 $('kTamam').onclick=()=>$('dKus').close();
 $('kDel').onclick=()=>{const b=$('kDel'),i=kGet();if((!b.dataset.y||(i&&(i.tur||i.f))||$('kS').value.trim())&&!b.dataset.s){b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.dataset.s){delete b.dataset.s;b.textContent='Sil'}},3000);return}
  if(i)remove(i.id);commit();kD.gone=true;$('dKus').close()};
-$('dKus').addEventListener('close',()=>{if(kD&&!kD.gone)kSave();kD=null;kUrl.forEach(u=>URL.revokeObjectURL(u));kUrl=[];$('kF').textContent='';ui()});
+$('dKus').addEventListener('close',()=>{if(kD&&!kD.gone)kSave();kD=null;kUrl.forEach(u=>URL.revokeObjectURL(u));kUrl=[];$('kF').textContent='';if(tkBek)tkDon();else ui()});
 $('fKapat').onclick=()=>$('dFoto').close();$('fInd').onclick=()=>{const i=kGet();saveFile([yProje(yer(doc)),doc.name,'kusur '+(i?i.no:'')].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g,'-')+'.jpg',fNow.b)};
 $('fDel').onclick=()=>{const b=$('fDel');if(!b.dataset.s){b.dataset.s=1;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.dataset.s){delete b.dataset.s;b.textContent='Sil'}},3000);return}
  const i=kGet();if(i){i.f=(i.f||[]).filter(q=>q!==fNow.id);if(!i.f.length)delete i.f;kKeep()}$('dFoto').close();kFoto()};
@@ -984,7 +987,8 @@ function hPad(title,mm,set,back){openPad(title,[['Yükseklik',mm,0,v=>v<2000||v>
 const hDaire=back=>hPad('Dairenin tavan yüksekliği',doc.th||null,v=>{if((doc.th||null)===v)return;if(v)doc.th=v;else delete doc.th;store()},back);
 let oAt=null,oAlan=false;
 const oBul=()=>metraj().R.find(x=>oAt&&inP(oAt,x.r.p));
-function oH(x,v){const t=x.r.tag&&get(x.r.tag.id);if(v&&v!==doc.th){if(t)t.h=v;else doc.items.push({id:uid(),t:'tag',x:Math.round(x.r.at[0]),y:Math.round(x.r.at[1]),s:'',h:v})}else if(t){delete t.h;if(!t.s&&!t.pr)remove(t.id)}}
+const tagBos=t=>!t.s&&!t.h&&!t.pr&&!t.tk;
+function oH(x,v){const t=x.r.tag&&get(x.r.tag.id);if(v&&v!==doc.th){if(t)t.h=v;else doc.items.push({id:uid(),t:'tag',x:Math.round(x.r.at[0]),y:Math.round(x.r.at[1]),s:'',h:v})}else if(t){delete t.h;if(tagBos(t))remove(t.id)}}
 function odaAc(q,alan){oAt=q.at;oAlan=!!alan;odaUi()}
 function odaUi(){const x=oBul();if(!x)return;const b=$('oBody'),d=$('dOda'),t=document.createElement('table'),y=t.createTBody(),git=f=>()=>{d.close();f()},sm=(a,s)=>{const e=document.createElement('span'),m=document.createElement('small');e.textContent=a;m.textContent=s;e.append(m);return e};
  b.textContent='';$('oT').textContent=x.name;$('oAd').textContent=x.r.tag&&x.r.tag.s?'Adını değiştir':'Ad ver';
@@ -995,6 +999,7 @@ function odaUi(){const x=oBul();if(!x)return;const b=$('oBody'),d=$('dOda'),t=do
  if(x.op.length){const h=document.createElement('h3'),o=document.createElement('table'),z=o.createTBody();h.textContent='Kapı ve pencereler';for(const i of x.op)tRow(z,[opAd(i),tBtn(i.h?'Düzelt':'Yükseklik gir',git(()=>{edit(get(i.id));if(pad)pad.back=odaUi}))]);b.append(h,o)}
  {const K=kars(x),pg=git(()=>prSor(x,odaUi));if(K.length){const h=document.createElement('h3'),o=document.createElement('table');h.textContent='Projeyle karşılaştırma';tRow(o.createTHead(),['','Projede','Yerinde','Fark'],'th');const z=o.createTBody();for(const q of K)tRow(z,[PA[q.k],kY(q,q.p),kY(q,q.y),kS(kF(q),q.dis,q.ciz?'ölçülmedi':q.k==='a'?yuz(q.yz):'')]);o.className='kar';b.append(h,o)}
   const e=tBtn(K.length?'Proje ölçülerini düzelt':'Projedeki ölçüleri gir',pg);e.className='lnk';b.append(e)}
+ {const q=tkSay(tkL(x.r.at)),e=tBtn('Teslim kontrol listesi'+tkOz(q,': '),git(()=>tkAc(x.r.at,odaUi)));e.className='lnk';e.style.display='block';b.append(e)}
  const P=s=>{const e=document.createElement('p');e.textContent=s;b.append(e)};
  if(x.no&&x.h)P(x.no+' boşluğun yüksekliği girilmemiş, duvardan düşülmedi.');
  if(x.own&&doc.th){const e=tBtn('Dairenin yüksekliğine dön: '+len(doc.th),()=>{const z=oBul();if(z)oH(z,null);commit();odaUi()});e.className='lnk';b.append(e)}
@@ -1027,7 +1032,7 @@ $('prNo').onclick=()=>$('dPr').close();$('dPr').addEventListener('close',()=>{co
 function prSor(x,geri){const at=x.r.at,p=x.r.tag&&x.r.tag.pr||{},o=yerinde(x),U=F[prefs.unit],uz=c=>{const q=o.uz[c];return q.l.length?'Yerinde '+[...new Set(q.l)].map(v=>num(v)).join(' / '):'Çizimde '+num(q.ciz)},kat=(v,y,b)=>v>y*1.8||v<y/1.8?b+' projede ile yerinde çok farklı, birim doğru mu?':'';
  sor(x.name+', projede','Projede yazan değerleri gir. Bilmediğini boş bırak.',[['Alan (m²)',p.a?(p.a/1e6).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:3,useGrouping:false}):'','Yerinde '+m2(x.a).replace(' m²',''),v=>kat(v*1e6,x.a,'Alan')],...[0,1].map(c=>[(c?'Dikey':'Yatay')+' ('+prefs.unit+')',p['xy'[c]]?num(p['xy'[c]]):'',uz(c),v=>kat(v*U,o.uz[c].ciz,c?'Dikey ölçü':'Yatay ölçü')])],
  ([a,e,b])=>{const z=metraj().R.find(z=>inP(at,z.r.p));if(!z)return;const t=z.r.tag&&get(z.r.tag.id),pr={};if(a)pr.a=Math.round(a*1e6);if(e)pr.x=Math.round(e*U*10)/10;if(b)pr.y=Math.round(b*U*10)/10;
-  if(Object.keys(pr).length){if(t)t.pr=pr;else doc.items.push({id:uid(),t:'tag',x:Math.round(at[0]),y:Math.round(at[1]),s:'',pr})}else if(t){delete t.pr;if(!t.s&&!t.h)remove(t.id)}commit()},geri)}
+  if(Object.keys(pr).length){if(t)t.pr=pr;else doc.items.push({id:uid(),t:'tag',x:Math.round(at[0]),y:Math.round(at[1]),s:'',pr})}else if(t){delete t.pr;if(tagBos(t))remove(t.id)}commit()},geri)}
 function snSor(geri){const n=snr();sor('Kabul sınırı','Fark bu sınırı aşarsa kırmızı görünür.',[['Uzunluk ('+prefs.unit+')',num(n.u),'',v=>v*F[prefs.unit]>300?'Uzunluk sınırı çok geniş.':''],['Alan (%)',n.a.toLocaleString('tr-TR'),'',v=>v>25?'Alan sınırı çok geniş.':'']],([u,a])=>{const y={u:u?Math.round(u*F[prefs.unit]*10)/10:n.u,a:a||n.a};if(y.u===n.u&&y.a===n.a)return;doc.sn=y;store()},geri)}
 /* daire toplamı */
 let qTop=0;
@@ -1040,6 +1045,50 @@ function karUi(){const T=karsT(),b=$('qBody'),git=f=>()=>{const d=$('dKar');qTop
  if(T.p){const q=kTop(T);tRow(t.createTFoot(),[T.tam?'Toplam':'Girilenler',m2(q.p),m2(q.y),kS(kF(q),false,yuz(q.yz))])}b.append(t);
  const e=tBtn('Sınır: '+snS(),git(()=>snSor(karAc)));e.className='lnk';b.append(e);if(T.olcsuz)P('Ölçülmedi yazanlarda yerinde alınmış ölçü yok, değer çizimden okundu.')}
 $('qOk').onclick=()=>$('dKar').close();$('dKar').addEventListener('close',()=>{const d=$('dKar');if(d.dataset.git){delete d.dataset.git;return}alanAc()});
+/* ---------- teslim kontrol listesi ----------
+   Oda etiketinin tk={madde:değer} alanında, daire geneli doc.tk'de durur. Değer: t tamam, y bu odada yok, e eksik, e:<kusur id> plana işaretlenmiş
+   eksik, 0 elle eklenmiş ama bakılmamış madde (adı + ile başlar). Plana işaretli maddede durumu kusur belirler: giderildiyse tamam sayılır. */
+const TKM={kapi:['Kapı','Kapı, pencere'],pen:['Pencere','Kapı, pencere'],boya:['Duvar ve boya','Boya'],tavan:['Tavan','Boya'],zemin:['Zemin kaplaması','Eksik imalat'],sup:['Süpürgelik','Eksik imalat'],priz:['Priz ve anahtarlar','Elektrik'],lamba:['Aydınlatma','Elektrik'],petek:['Petek','Tesisat'],
+ ser:['Duvar seramiği','Seramik'],yer:['Yer seramiği','Seramik'],egim:['Yer eğimi ve gider','Tesisat'],su:['Sıcak ve soğuk su','Tesisat'],lav:['Lavabo ve batarya','Tesisat'],kloz:['Klozet ve rezervuar','Tesisat'],dus:['Duş veya küvet','Tesisat'],hava:['Havalandırma','Eksik imalat'],silk:['Derz ve silikon','Seramik'],
+ dolap:['Mutfak dolapları','Eksik imalat'],tezgah:['Tezgâh','Eksik imalat'],evye:['Evye, batarya ve gider','Tesisat'],gaz:['Ocak ve doğalgaz hattı','Tesisat'],baca:['Davlumbaz bacası','Eksik imalat'],kork:['Korkuluk','Eksik imalat'],cephe:['Dış cephe','Boya'],
+ giris:['Daire giriş kapısı','Kapı, pencere'],pano:['Elektrik panosu','Elektrik'],sayac:['Elektrik, su, gaz sayaçları','Tesisat'],kombi:['Kombi ve ısıtma','Tesisat'],diya:['Diyafon','Elektrik'],net:['TV ve internet hattı','Elektrik'],anah:['Anahtarlar','Eksik imalat']};
+const TKD='giris pano sayac kombi diya net anah'.split(' ');
+function tkMad(x){const n=x.name.toLocaleLowerCase('tr'),w=x.op.some(i=>i.t==='win');let l;
+ if(/banyo|duş/.test(n))l='kapi pen tavan ser yer egim su lav kloz dus hava silk priz lamba petek';else if(/wc|tuvalet|lavabo/.test(n))l='kapi pen tavan ser yer egim su lav kloz hava silk lamba';
+ else if(/balkon|teras/.test(n))l='kapi yer egim kork cephe priz lamba';else if(/antre|koridor|(^|\s)hol(\s|$)/.test(n))l='kapi pen boya tavan zemin sup priz lamba petek';
+ else if(/mutfak/.test(n))l='kapi pen boya tavan zemin sup dolap tezgah evye su gaz baca ser priz lamba petek';else return'kapi pen boya tavan zemin sup priz lamba petek'.split(' ');return l.split(' ').filter(k=>k!=='pen'||w||/mutfak/.test(n))}
+const tkOda=y=>metraj().R.find(x=>inP(y,x.r.p)),tkEt=x=>x&&x.r.tag&&get(x.r.tag.id);
+function tkL(y,x){const d=y==='d';if(!d)x=x||tkOda(y);if(!d&&!x)return{y,ad:'',l:[]};const o=(d?doc.tk:(tkEt(x)||{}).tk)||{},t=d?TKD:tkMad(x);
+ return{y,ad:d?'Daire geneli':x.name,l:[...t,...Object.keys(o).filter(k=>!t.includes(k)&&(TKM[k]||k[0]==='+'))].map(k=>{const v=String(o[k]||''),q=v.startsWith('e:')&&doc.items.find(i=>i.id===v.slice(2)&&i.t==='kus')||null;return{k,ad:TKM[k]?TKM[k][0]:k.slice(1),tur:TKM[k]?TKM[k][1]:'Diğer',v:q?q.ok?'t':'e':v[0]||'',q}})}}
+const tkHep=()=>[tkL('d'),...metraj().R.map(x=>tkL(x.r.at,x))];
+const tkSay=(...L)=>{const l=L.flatMap(q=>q.l),n=v=>l.filter(m=>m.v===v).length;return{n:l.length,t:n('t'),e:n('e'),y:n('y'),b:n('')}},tkTop=()=>tkSay(...tkHep());
+const tkOz=(q,on='')=>q.b===q.n?'':on+(q.n-q.b)+' / '+q.n+(q.e?', '+q.e+' eksik':q.b?'':', hepsi bakıldı');
+/* çağıran commit eder */
+function tkYaz(y,k,v){const f=o=>{const n={...o};if(v===undefined)delete n[k];else n[k]=v;return Object.keys(n).length?n:null};
+ if(y==='d'){const n=f(doc.tk);if(n)doc.tk=n;else delete doc.tk;store();return}
+ const x=tkOda(y);if(!x)return;let t=tkEt(x);if(!t){t={id:uid(),t:'tag',x:Math.round(x.r.at[0]),y:Math.round(x.r.at[1]),s:''};doc.items.push(t)}const n=f(t.tk);if(n)t.tk=n;else{delete t.tk;if(tagBos(t))remove(t.id)}}
+/* y: 'l' bütün daire, 'd' daire geneli, [x,y] odanın içinden bir nokta */
+let tkS=null,tkBek=null,tkSil=0;
+function tkAc(y,geri){tkS={y,geri};tkSil=0;const d=$('dTk');tkUi();if(!d.open)d.showModal();$('tkOk').focus({preventScroll:true});d.scrollTop=y==='l'&&geri.st||0}
+function tkKapat(f){const s=tkS;tkS=null;$('dTk').close();f(s)}
+function tkDon(){const b=tkBek;tkBek=null;tool=b.tool;ui();if(b.doc===doc.id&&(b.y==='d'||tkOda(b.y)))tkAc(b.y,b.geri)}
+function tkUi(){const b=$('tkB'),A=$('tkA'),y=tkS.y,P=(s,c)=>{const e=document.createElement('p');e.textContent=s;if(c)e.className=c;b.append(e)};b.textContent='';$('tkF').hidden=y==='l';$('tkOk').textContent=y==='l'?'Kapat':'Tamam';
+ if(y==='l'){const H=tkHep(),T=tkSay(...H),t=document.createElement('table'),z=t.createTBody();$('tkT').textContent='Teslim kontrol listesi';P(T.b===T.n?'Bakmaya başlamak için bir yere dokun.':[T.e+' eksik',T.b?T.b+' maddeye bakılmadı':'hepsine bakıldı'].join(', ')+'.',T.e?'kir':'');
+  for(const q of H){const n=tkSay(q);tRow(z,[tBtn(q.ad,()=>{const g=tkS.geri;g.st=$('dTk').scrollTop;tkAc(q.y,()=>tkAc('l',g))}),n.b===n.n?'–':(n.n-n.b)+' / '+n.n,n.e?kS(n.e+' eksik',1):n.b?'':'Tamam'])}b.append(t);
+  if(H.length<2)P('Duvarlar kapalı oda oluşturunca odalar da burada çıkar.');A.hidden=T.b===T.n;A.textContent='Listeyi kopyala';return}
+ const q=tkL(y),n=tkSay(q),u=document.createElement('ul');$('tkT').textContent=q.ad+', teslim kontrolü';P(n.b?n.b+' maddeye bakılmadı.'+(n.e?' '+n.e+' eksik var.':''):n.e?n.e+' eksik var.':'Hepsi tamam.',n.e?'kir':'');A.hidden=!n.b;A.textContent='Kalanlar tamam';delete A.dataset.s;
+ for(const m of q.l){const li=document.createElement('li'),a=document.createElement('span'),g=document.createElement('div');a.textContent=m.ad;g.className='seg';
+  for(const[v,s]of[['t','Tamam'],['e','Eksik'],['y','Yok']]){const e=tBtn(s,()=>tkBas(m,v));e.dataset.v=v;e.setAttribute('aria-pressed',m.v===v);e.setAttribute('aria-label',m.ad+': '+s);e.disabled=v==='y'&&!!m.q;g.append(e)}li.append(a,g);
+  if(m.q){const e=tBtn('Kusur '+m.q.no+(m.q.ok?', giderildi':'')+'. Aç',()=>tkKapat(s=>{tkBek={doc:doc.id,y,geri:s.geri,tool,ad:m.ad};kusAc(get(m.q.id))}));e.className='lnk';li.append(e)}
+  else if(m.v==='e'){const e=tBtn('Planda işaretle, fotoğraf çek',()=>tkKapat(s=>{tkBek={doc:doc.id,y,k:m.k,ad:m.ad,tur:m.tur,geri:s.geri,tool};tool='kus';sel=null;ui()}));e.className='lnk';li.append(e)}
+  else if(m.k[0]==='+'&&!m.v){const e=tBtn('Maddeyi sil',()=>{tkYaz(y,m.k);commit();tkUi()});e.className='lnk';li.append(e)}u.append(li)}b.append(u)}
+function tkBas(m,v){const y=tkS.y;if(m.q){const i=get(m.q.id);if(v==='t')i.ok=1;else delete i.ok}else tkYaz(y,m.k,m.v===v?m.k[0]==='+'?0:undefined:v);commit();const d=$('dTk'),t=d.scrollTop;tkUi();d.scrollTop=t}
+$('tkA').onclick=async()=>{const A=$('tkA'),y=tkS.y;if(y==='l'){try{await navigator.clipboard.writeText(tkMetin());A.textContent='Kopyalandı'}catch(e){A.textContent='Kopyalanamadı'}setTimeout(()=>{if(tkS&&tkS.y==='l')A.textContent='Listeyi kopyala'},2000);return}
+ const l=tkL(y).l.filter(m=>!m.v);if(!A.dataset.s){A.dataset.s=1;A.textContent=l.length+' madde tamam mı?';const no=++tkSil;setTimeout(()=>{if(no===tkSil&&A.dataset.s){delete A.dataset.s;A.textContent='Kalanlar tamam'}},3000);return}
+ tkSil++;for(const m of l)tkYaz(y,m.k,'t');commit();tkUi()};
+$('tkF').onsubmit=e=>{e.preventDefault();const i=$('tkI'),n=i.value.replace(/\s+/g,' ').trim(),y=tkS.y,k=a=>a.toLocaleLowerCase('tr');if(!n)return;i.value='';if(tkL(y).l.some(m=>k(m.ad)===k(n)))return;tkYaz(y,'+'+n,0);commit();tkUi();const d=$('dTk');d.scrollTop=d.scrollHeight};
+$('tkOk').onclick=()=>$('dTk').close();$('dTk').addEventListener('close',()=>{if($('dTk').open)return;const s=tkS;tkS=null;$('tkI').value='';if(s)s.geri()});
+const tkMetin=()=>{const H=tkHep(),T=tkSay(...H),o=[mAd()+', teslim kontrolü'];for(const q of H){const l=q.l.filter(m=>m.v==='e');if(l.length)o.push('',q.ad+':',...l.map(m=>'- '+m.ad+(m.q&&m.q.s&&m.q.s!==m.ad?': '+m.q.s.replace(/\s*\n\s*/g,' '):'')))}if(!T.e)o.push('Eksik yok.');if(T.b)o.push('',T.b+' maddeye bakılmadı.');return o.join('\n')};
 /* sıkıştırmasız zip: [yol, xml yazısı veya bayt] */
 function zip(f,type){const te=new TextEncoder(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=T[(c^x)&255]^c>>>8;return~c>>>0},out=[],dir=[];let at=0;
  const rec=(sig,n,w)=>{const d=new DataView(new ArrayBuffer(n));d.setUint32(0,sig,true);for(const[o,s,v]of w)s===2?d.setUint16(o,v,true):d.setUint32(o,v,true);return new Uint8Array(d.buffer)};
@@ -1070,7 +1119,7 @@ function areaUi(){const q=areas(),b=$('aBody');b.textContent='';$('aShow').check
  tRow(t.createTHead(),['Oda','Zemin','Duvar','Süpürgelik'],'th');const bd=t.createTBody(),ft=t.createTFoot();
  for(const x of M.R)tRow(bd,[tBtn(x.name,git(()=>odaAc(x.r,true))),m2(x.a),x.h?m2(x.wall):'–',mt(x.sk)]);
  tRow(ft,['Toplam',m2(M.a),M.wall==null?'–':m2(M.wall),mt(M.sk)]);b.append(t);
- const t2=document.createElement('table'),y=t2.createTBody();tRow(y,['Tavan yüksekliği',tBtn(doc.th?len(doc.th):'Gir',git(()=>hDaire(alanAc)))]);{const T=karsT(M);tRow(y,['Projeyle karşılaştırma',tBtn(T.var?T.dis?T.dis+' sınır dışı':'Aç':'Gir',git(karAc))]);if(T.dis)y.lastChild.lastChild.firstChild.classList.add('kir')}
+ const t2=document.createElement('table'),y=t2.createTBody();tRow(y,['Tavan yüksekliği',tBtn(doc.th?len(doc.th):'Gir',git(()=>hDaire(alanAc)))]);{const T=karsT(M);tRow(y,['Projeyle karşılaştırma',tBtn(T.var?T.dis?T.dis+' sınır dışı':'Aç':'Gir',git(karAc))]);if(T.dis)y.lastChild.lastChild.firstChild.classList.add('kir')}{const q=tkTop();tRow(y,['Teslim kontrol listesi',tBtn(q.e?q.e+' eksik':'Aç',git(()=>tkAc('l',()=>alanAc())))]);if(q.e)y.lastChild.lastChild.firstChild.classList.add('kir')}
  if(q.cut>500)tRow(y,['Düşülen kolon alanı',m2(q.cut)]);tRow(y,['Duvarlar dahil brüt alan',m2(q.out)]);for(const{i,n}of M.op)tRow(y,[opAd(i)+(i.h?'':', yükseklik yok'),n+' adet']);t2.className='alt';b.append(t2);
  if(M.wall==null)P('Duvar alanı için tavan yüksekliğini gir.');else if(M.no)P(M.no+' kapı veya pencerenin yüksekliği yok, duvardan düşülmedi. Odaya dokunup girebilirsin.');
  const ws=doc.items.filter(i=>i.t==='wall'),off=ws.filter(w=>w.m!=null&&Math.abs(w.m-dist(w.a,w.b))>10).length;
@@ -1113,7 +1162,7 @@ function missing(){const R=areas().rooms.map(q=>({q,name:q.name,g:q.p[0],l:[]}))
   if(i.m==null){if(i.t==='wall')continue;const tw=all.find(q=>q.s&&along(i,q.col??(Math.abs(q.s[0][0]-q.s[1][0])>1?0:1))&&[0,1].every(n=>Math.min(dist(q.s[n],i.a),dist(q.s[n],i.b))<(q.col==null?700:350))&&Math.abs(dist(i.a,i.b)-dist(...q.s))<80);if(tw){tw.i=i;continue}x.l.push({k:'d:'+i.id,t:'Boş ölçü çizgisi',d:'Çizimde '+len(Math.round(dist(i.a,i.b)/10)*10),i,del:true})}
   else if(i.okm!==i.m){const q=suspect(i,i.m);if(q)sus.push({i,t:x.name+': '+len(i.m),d:q.near?'Yanındaki ölçü '+len(q.near):'Çizimde '+len(Math.round(q.draw/10)*10)})}}
  return{sus,rooms:[...R,out],any:R.length}}
-function chkUi(){const b=$('cBody');b.textContent='';const P=t=>{const e=document.createElement('p');e.textContent=t;b.append(e)},B=(t,f,c)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;if(c)e.className=c;return e},sk=doc.skip||{};
+function chkUi(){const b=$('cBody');b.textContent='';{const e=tBtn('Teslim kontrol listesi'+tkOz(tkTop(),': '),()=>{$('dChk').close();tkAc('l',()=>chkOpen())});e.className='lnk';e.style.margin='0';b.append(e)}const P=t=>{const e=document.createElement('p');e.textContent=t;b.append(e)},B=(t,f,c)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;if(c)e.className=c;return e},sk=doc.skip||{};
  const sec=(h,rows)=>{const t=document.createElement('h3'),u=document.createElement('ul');t.textContent=h;for(const[a,d,go,x,f]of rows){const li=document.createElement('li'),m=B(a,go),s=document.createElement('small');s.textContent=d;m.append(s);li.append(m,B(x,f));u.append(li)}b.append(t,u)};
  if(!window.polygonClipping)return P('Kontrol yükleniyor, birazdan tekrar aç. İnternet bağlantısı gerekir.');
  const q=missing();
@@ -1198,18 +1247,18 @@ function rOda(x){const q=x.r,g=q.p[0],m=geo(doc.items),rd=p=>Math.min(...q.p.fla
  const xs=g.map(p=>p[0]),ys=g.map(p=>p[1]);return{S,boy,b:[Math.min(...xs)-230,Math.min(...ys)-230,Math.max(...xs)+230,Math.max(...ys)+230]}}
 async function rFoto(id){const o=await fGet(id).catch(()=>null);if(!o)return null;try{const im=await createImageBitmap(o.b),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();
  const z=Math.min(8.1/c.width,7.5/c.height);return{b:await rBlob(c,'image/jpeg',.82),w:c.width*z,h:c.height*z,tip:'jpeg'}}catch(e){return null}}
-const rAyar=()=>Object.assign({ad:'',unvan:'',oda:true,met:true,kus:true,gid:true,pro:true},prefs.rap);
+const rAyar=()=>Object.assign({ad:'',unvan:'',oda:true,met:true,kus:true,gid:true,pro:true,tes:true},prefs.rap);
 const rKus=a=>a.kus?kusL(doc).filter(i=>a.gid||!i.ok).sort((p,q)=>p.no-q.no):[];
 const rS=(v,n=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:n});
 /* aynı olanlar tek satırda, adediyle */
 const rSay=l=>[...new Set(l)].map(s=>{const n=l.filter(q=>q===s).length;return s+(n>1?' ('+n+' adet)':'')});
-async function raporB(a,tarih,say=()=>{}){const B=[],y=yer(doc),M=metraj(),A=areas(),K=rKus(a),bx=bounds(),T=a.pro?karsT(M):{};let no=0;const h1=(s,yeni)=>B.push({t:'h1',s:++no+'. '+s,yeni}),p=(s,kucuk)=>B.push({t:'p',s,kucuk}),alt=yAd(y);
+async function raporB(a,tarih,say=()=>{}){const B=[],y=yer(doc),TH=a.tes?tkHep():[],TT=tkSay(...TH),tes=TT.b<TT.n,M=metraj(),A=areas(),K=rKus(a),bx=bounds(),T=a.pro?karsT(M):{};let no=0;const h1=(s,yeni)=>B.push({t:'h1',s:++no+'. '+s,yeni}),p=(s,kucuk)=>B.push({t:'p',s,kucuk}),alt=yAd(y);
  const it=doc.items.filter(i=>!hid(i)),olc=it.filter(i=>i.t==='dim'||(i.t==='wall'&&!lay('len').h)),yaz=olc.some(i=>i.m!=null),gri=olc.some(i=>i.m==null);
  B.push({t:'baslik',ust:'SAHA ÖLÇÜM RAPORU',ad:alt||doc.name,alt:yProje(y)});
  B.push({t:'tablo',w:[4.6,12],et:true,r:[['Proje veya sokak',y.ad],['Ada / parsel',[y.ada,y.parsel].filter(Boolean).join(' / ')],['Bağımsız bölüm',alt],['Çizim',alt&&doc.name!==alt?doc.name:''],['Ölçüm tarihi',tarih],['Ölçümü yapan',[a.ad,a.unvan].filter(Boolean).join(', ')]].filter(r=>r[1])});
  h1('Sonuç');const nk=kusL(doc).length,na=kusOpen(doc);
- if(M.R.length)B.push({t:'tablo',w:[8.6,8],et:true,r:[['Net alan',m2(M.a)],['Duvarlar dahil brüt alan',A.out?m2(A.out):''],['Düşülen kolon alanı',A.cut>500?m2(A.cut):''],['Oda sayısı',''+M.R.length],['Tavan yüksekliği',doc.th?len(doc.th):''],['Duvar yüzeyi, boşluklar düşülmüş',M.wall==null?'':m2(M.wall)],['Projeyle karşılaştırma',T.var?T.dis?T.dis+' ölçü sınır dışı':T.olcsuz?'Ölçülenlerde sınır dışı yok':'Hepsi sınırın içinde':''],['Kusur',a.kus&&nk?na+' açık, '+(nk-na)+' giderildi':'']].filter(r=>r[1])});
- else{p('Çizimde kapalı oda olmadığı için alan hesaplanmadı.');if(a.kus&&nk)p('Kusur: '+na+' açık, '+(nk-na)+' giderildi.')}
+ if(M.R.length)B.push({t:'tablo',w:[8.6,8],et:true,r:[['Net alan',m2(M.a)],['Duvarlar dahil brüt alan',A.out?m2(A.out):''],['Düşülen kolon alanı',A.cut>500?m2(A.cut):''],['Oda sayısı',''+M.R.length],['Tavan yüksekliği',doc.th?len(doc.th):''],['Duvar yüzeyi, boşluklar düşülmüş',M.wall==null?'':m2(M.wall)],['Projeyle karşılaştırma',T.var?T.dis?T.dis+' ölçü sınır dışı':T.olcsuz?'Ölçülenlerde sınır dışı yok':'Hepsi sınırın içinde':''],['Teslim kontrolü',tes?TT.e+' eksik'+(TT.b?', '+TT.b+' maddeye bakılmadı':''):''],['Kusur',a.kus&&nk?na+' açık, '+(nk-na)+' giderildi':'']].filter(r=>r[1])});
+ else{p('Çizimde kapalı oda olmadığı için alan hesaplanmadı.');if(tes)p('Teslim kontrolü: '+TT.e+' eksik'+(TT.b?', '+TT.b+' maddeye bakılmadı':'')+'.');if(a.kus&&nk)p('Kusur: '+na+' açık, '+(nk-na)+' giderildi.')}
  const off=it.filter(i=>i.t==='wall'&&i.m!=null&&Math.abs(i.m-dist(i.a,i.b))>10).length;
  if(M.R.length)p('Alanlar çizimdeki duvar yüzlerinden hesaplanmıştır.'+(A.cut>500?' Kolonların odaya giren kısmı düşülmüştür.':'')+(off?' '+off+' duvarda girilen ölçü çizimdeki boydan farklıdır, alanda çizimdeki boy kullanılmıştır.':''),true);
  h1('Genel plan',true);const ac=[yaz&&'Renkli ölçüler elle veya lazerle girilen değerlerdir.',gri&&'Gri ölçüler çizimden okunmuştur, yerinde ölçülmemiştir.',(yaz||gri)&&'Uzunluk birimi '+{m:'metredir',cm:'santimetredir',mm:'milimetredir'}[prefs.unit]+'.'].filter(Boolean).join(' ');
@@ -1226,6 +1275,10 @@ async function raporB(a,tarih,say=()=>{}){const B=[],y=yer(doc),M=metraj(),A=are
   B.push({t:'tablo',w:[5,2.9,2.9,2.9,2.9],al:1,son:true,r:[['Oda','Zemin (m²)','Yükseklik (m)','Duvar (m²)','Süpürgelik (m)'],...M.R.map(x=>[x.name,rS(x.a/1e6),x.h?rS(x.h/1e3,3):'–',x.wall==null?'–':rS(x.wall/1e6),rS(x.sk/1e3)]),['Toplam',rS(M.a/1e6),'',M.wall==null?'–':rS(M.wall/1e6),rS(M.sk/1e3)]]});
   p('Duvar alanından kapı ve pencere boşlukları, süpürgelikten kapı genişlikleri düşülmüştür. Tavan alanı zemin alanına eşittir.'+(bos?' Tavan yüksekliği girilmeyen odada duvar alanı hesaplanmamıştır.':'')+(M.no?' Yüksekliği girilmeyen '+M.no+' kapı veya pencere duvardan düşülmemiştir.':''),true);
   if(M.op.length){B.push({t:'h2',s:'Kapı ve pencereler'});B.push({t:'tablo',w:[5,2.9,2.9,2.9,2.9],al:1,r:[['Tür','Genişlik (m)','Yükseklik (m)','Parapet (m)','Adet'],...M.op.map(({i,n})=>[i.t==='door'?'Kapı':'Pencere',rS(i.w/1e3,3),i.h?rS(i.h/1e3,3):'–',i.t==='win'&&i.p?rS(i.p/1e3,3):'–',''+n])]})}}
+ if(tes){h1('Teslim kontrolü',true);const bak=TH.filter(q=>q.l.some(m=>m.v)),no2=TH.filter(q=>!bak.includes(q)),E=bak.flatMap(q=>q.l.filter(m=>m.v==='e'||(m.q&&(a.gid||!m.q.ok))).map((m,n)=>[n?'':q.ad,m.ad,m.v==='e'?{s:'Eksik',kir:1}:'Giderildi',m.q&&K.includes(m.q)?''+m.q.no:'–',m.q&&m.q.s&&m.q.s!==m.ad?m.q.s:'']));
+  if(E.length){B.push({t:'h2',s:'Eksikler'},{t:'tablo',w:[3.2,4.4,2.1,1.9,5],r:[['Yer','Madde','Durum','Kusur no','Açıklama'],...E]})}else p('Bakılan yerlerde eksik bulunmadı.');
+  const ad=(q,v)=>q.l.filter(m=>m.v===v&&!(v==='t'&&m.q&&a.gid)).map(m=>m.ad).join(', ')||'–';B.push({t:'h2',s:'Bakılan yerler'},{t:'tablo',w:[2.8,5.7,3,5.1],r:[['Yer','Tamam','Bu yerde yok','Bakılmadı'],...bak.map(q=>[q.ad,ad(q,'t'),ad(q,'y'),ad(q,'')])]});
+  if(no2.length)p('Kontrol edilmeyen yerler: '+no2.map(q=>q.ad).join(', ')+'.',true)}
  let yok=0;if(K.length){h1('Kusurlar',true);
   const iz=new Set(K);B.push({t:'sekil',l:[await rCiz(bx,RW,12,{goster:i=>iz.has(i)||(/^(wall|col|door|win)$/.test(i.t)&&!hid(i)),boy:()=>false,sade:true,odalar:A.rooms})],s:'Kusurların yeri'+(K.some(i=>i.ok)?'. Dolu işaret açık, yeşil çerçeveli işaret giderilmiş kusurdur.':'')});
   B.push({t:'tablo',w:[1.2,3.2,3.4,6.5,2.3],r:[['No','Yer','Tür','Açıklama','Durum'],...K.map(i=>[''+i.no,odaOf(i)||'–',i.tur||'–',i.s||'',i.ok?'Giderildi':'Açık'])]});
@@ -1272,13 +1325,13 @@ async function rHtml({B}){const box=$('rap');rUrl.forEach(u=>URL.revokeObjectURL
  for(const q of B)bl(q,box);await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))}
 /* pencere */
 let rIs=false,rBas='';
-function rUi(){const a=rAyar(),K=kusL(doc),oda=areas().rooms.length,n=[];$('rKT').textContent='Kusurlar ve fotoğraflar'+(K.length?' ('+K.length+')':'');$('rOda').disabled=$('rMet').disabled=!oda;$('rProL').hidden=!karsT().var;$('rKus').disabled=!K.length;$('rGidL').hidden=!a.kus||!K.some(i=>i.ok);
+function rUi(){const a=rAyar(),K=kusL(doc),oda=areas().rooms.length,n=[];$('rKT').textContent='Kusurlar ve fotoğraflar'+(K.length?' ('+K.length+')':'');$('rOda').disabled=$('rMet').disabled=!oda;$('rProL').hidden=!karsT().var;{const q=tkTop();$('rTesL').hidden=q.b===q.n}$('rKus').disabled=!K.length;$('rGidL').hidden=!a.kus||!K.some(i=>i.ok);
  if(!window.polygonClipping)n.push('Alan hesabı henüz yüklenmedi, rapor alansız çıkar. İnternete bağlanıp tekrar aç.');
  else if(oda){const q=missing(),sk=doc.skip||{},e=q.sus.length+q.rooms.reduce((t,x)=>t+x.l.filter(z=>!sk[z.k]).length,0);if(e)n.push('Kontrol listesinde '+e+' eksik veya şüpheli ölçü var.')}
  if(doc.items.some(hid))n.push('Gizli katmanlar rapora girmez.');const is=rKus(a).flatMap(i=>i.f||[]),yaz=()=>$('rP').textContent=n.join(' ');yaz();
  if(is.length)fKeys().then(k=>{const s=new Set(k),y=is.filter(i=>!s.has(i)).length;if(y&&rAyar().kus){n.push(y+' fotoğraf bu cihazda yok. Fotoğraflı rapor için raporu çekildiği cihazda al.');yaz()}}).catch(()=>{})}
-function rapAc(){closePad();if(!bounds())return toast('Önce bir şeyler çiz.');const a=rAyar();$('rT').value=new Date(doc.sample?Date.now():doc.upd).toLocaleDateString('sv-SE');$('rAd').value=a.ad;$('rUn').value=a.unvan;for(const[i,k]of[['rOda','oda'],['rMet','met'],['rPro','pro'],['rKus','kus'],['rGid','gid']])$(i).checked=a[k];$('rHata').textContent='';rUi();$('dRap').showModal();$('rWord').focus()}
-const rYaz=()=>{prefs.rap={ad:$('rAd').value.trim(),unvan:$('rUn').value.trim(),oda:$('rOda').checked,met:$('rMet').checked,pro:$('rPro').checked,kus:$('rKus').checked,gid:$('rGid').checked};savePrefs()};
+function rapAc(){closePad();if(!bounds())return toast('Önce bir şeyler çiz.');const a=rAyar();$('rT').value=new Date(doc.sample?Date.now():doc.upd).toLocaleDateString('sv-SE');$('rAd').value=a.ad;$('rUn').value=a.unvan;for(const[i,k]of[['rOda','oda'],['rMet','met'],['rPro','pro'],['rTes','tes'],['rKus','kus'],['rGid','gid']])$(i).checked=a[k];$('rHata').textContent='';rUi();$('dRap').showModal();$('rWord').focus()}
+const rYaz=()=>{prefs.rap={ad:$('rAd').value.trim(),unvan:$('rUn').value.trim(),oda:$('rOda').checked,met:$('rMet').checked,pro:$('rPro').checked,tes:$('rTes').checked,kus:$('rKus').checked,gid:$('rGid').checked};savePrefs()};
 $('dRap').onchange=()=>{rYaz();rUi()};$('rNo').onclick=()=>$('dRap').close();$('dRap').addEventListener('cancel',e=>{if(rIs)e.preventDefault()});
 async function rYap(f){if(rIs)return;rIs=true;rYaz();const H=$('rHata'),bt=['rNo','rPdf','rWord'].map($);bt.forEach(b=>b.disabled=true);H.textContent='Rapor hazırlanıyor';
  try{const t=$('rT').value,r=await raporB(rAyar(),t?new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'',s=>H.textContent='Rapor hazırlanıyor: '+s);r.dosya=(r.ad+' ölçüm raporu').replace(/[\\/:*?"<>|]/g,'-');H.textContent=await f(r)||''}
