@@ -592,7 +592,7 @@ function fit(){const b=bounds();if(!b||!W){V={x:W/2-200,y:H/2-150,s:.1};return d
 let labels=[],sel=null,ghost=null;
 /* Kolon ölçüsü: kolonun yüzünde veya hemen yanında duran, boyu kolonu aşmayan ölçü. Kolonun yanında uzaktan yalnız numarası yazar,
    bu ölçüler YAKIN ölçeğinde (px/mm) görünür. Numara kolonun çizimdeki sırasıdır, kaydedilmez. */
-const YAKIN=.15,kolAd=o=>'K'+(cols().indexOf(o)+1);
+const YAKIN=.15,UZAK=.02,kolAd=o=>'K'+(cols().indexOf(o)+1);
 function kolOf(i,L=cols()){if(i.t!=='dim'||i.m==null)return null;if(i.ck)return L.find(o=>o.id===i.ck.o)||null;const c=[0,1].find(c=>Math.abs(i.b[1-c]-i.a[1-c])<3);if(c==null)return null;
  let b=null,bd=200;for(const o of L){const[l,h]=kutu(o),e=1-c,y=i.a[e];if([i.a,i.b].some(p=>p[c]<l[c]-40||p[c]>h[c]+40))continue;const d=Math.max(l[e]-y,y-h[e],0);if(d<bd){bd=d;b=o}}return b}
 const kolGiz=(i,L)=>{if(V.s>=YAKIN||sel===i.id)return false;const o=kolOf(i,L);return!!o&&!hid(o)};
@@ -605,13 +605,13 @@ const Q=[],boxes=[],label=(txt,x,y,an,col,id,size=17,pr=1,alts=[])=>{if(an>Math.
   /* yazılmış ölçü (dar) hiç gizlenmez ve başka ölçünün çizgisine ait sanılacağı yere konmaz: önce kendi çizgisinin yanı, sonra üstü, sonra küçülerek, en son ince çizgiyle bağlı boş yer.
      Kısa çizginin yeri az olduğundan önce o yerleşir. DL: ekrandaki ölçü çizgileri */
  const DL=[],keser=(d,p,bx,by)=>{let a=0,b=1;for(const e of[0,1]){const s=d.a[e],v=d.b[e]-s,m=e?by:bx,l=p[e]-m-s,u=p[e]+m-s;if(Math.abs(v)<1e-6){if(l>0||u<0)return false;continue}a=Math.max(a,Math.min(l/v,u/v));b=Math.min(b,Math.max(l/v,u/v))}return a<=b};
- const flush=()=>{Q.sort((a,b)=>a.pr-b.pr||(a.dar?a.dar.L:0)-(b.dar?b.dar.L:0));for(const q of Q){c.textAlign='center';c.textBaseline='middle';let sz,w,bx,by;const cs=Math.abs(Math.cos(q.an)),sn=Math.abs(Math.sin(q.an)),bul=(s,at,uy)=>{sz=s;c.font='600 '+s*k+'px '+FONT;w=c.measureText(q.txt).width/2;const h=s*k*.46;bx=w*cs+h*sn;by=w*sn+h*cs;return at.find(p=>!boxes.some(b=>Math.abs(b[0]-p[0])<b[2]+bx+1*k&&Math.abs(b[1]-p[1])<b[3]+by+1*k)&&(!uy||uy(p)))};
+ const flush=()=>{Q.sort((a,b)=>a.pr-b.pr||(a.dar?a.dar.L:0)-(b.dar?b.dar.L:0));for(const q of Q){if(q.bag&&!q.bag.ok)continue;c.textAlign='center';c.textBaseline='middle';let sz,w,bx,by;const cs=Math.abs(Math.cos(q.an)),sn=Math.abs(Math.sin(q.an)),bul=(s,at,uy)=>{sz=s;c.font='600 '+s*k+'px '+FONT;w=c.measureText(q.txt).width/2;const h=s*k*.46;bx=w*cs+h*sn;by=w*sn+h*cs;return at.find(p=>!boxes.some(b=>Math.abs(b[0]-p[0])<b[2]+bx+1*k&&Math.abs(b[1]-p[1])<b[3]+by+1*k)&&(!uy||uy(p)))};
    let p;if(q.dar){const D=q.dar,ot=DL.filter(d=>d!==D),pa=ot.filter(d=>Math.abs(Math.sin(d.an-D.an))<.2),yan=p=>{const o=p.ust?9*k:17*k;return!pa.some(d=>seg(p,d.a,d.b).d<o||keser(d,p,bx,by))},tem=p=>yan(p)&&!ot.some(d=>keser(d,p,bx,by)),uz=p=>!ot.some(d=>keser(d,p,bx,by));
      for(const s of[17,14,12])if(p=bul(s,q.at,tem)||bul(s,q.at,yan))break;if(!p&&(p=bul(13,D.uzak,uz)||bul(13,D.uzak)))q.lead=D.M;if(!p)p=bul(12,q.at);if(p&&p.ust){c.save();c.translate(p[0],p[1]);c.rotate(q.an);c.fillStyle='#fff';c.fillRect(-w-3*k,-sz*k*.5,2*w+6*k,sz*k);c.restore()}}
    else p=bul(q.size,q.at);if(!p){if(q.pr>0)continue;p=q.at[0]}
-   boxes.push([p[0],p[1],bx,by]);if(q.lead){const dx=q.lead[0]-p[0],dy=q.lead[1]-p[1],t=Math.min((bx+2*k)/(Math.abs(dx)||1e-6),(by+2*k)/(Math.abs(dy)||1e-6));if(t<1){c.strokeStyle=q.col;c.lineWidth=k;c.beginPath();c.moveTo(p[0]+dx*t,p[1]+dy*t);c.lineTo(...q.lead);c.stroke();c.beginPath();c.arc(...q.lead,2*k,0,7);c.fillStyle=q.col;c.fill()}}c.save();c.translate(p[0],p[1]);c.rotate(q.an);c.lineWidth=5*k;c.lineJoin='round';c.strokeStyle='#fff';c.strokeText(q.txt,0,0);c.fillStyle=q.col;c.fillText(q.txt,0,0);c.restore();out.push({id:q.id,x:p[0],y:p[1],r:24*k,w,an:q.an,room:q.room,t:q.txt,sz,ld:q.lead,ust:!!p.ust})}};
+   q.ok=1;boxes.push([p[0],p[1],bx,by]);if(q.lead){const dx=q.lead[0]-p[0],dy=q.lead[1]-p[1],t=Math.min((bx+2*k)/(Math.abs(dx)||1e-6),(by+2*k)/(Math.abs(dy)||1e-6));if(t<1){c.strokeStyle=q.col;c.lineWidth=k;c.beginPath();c.moveTo(p[0]+dx*t,p[1]+dy*t);c.lineTo(...q.lead);c.stroke();c.beginPath();c.arc(...q.lead,2*k,0,7);c.fillStyle=q.col;c.fill()}}c.save();c.translate(p[0],p[1]);c.rotate(q.an);c.lineWidth=5*k;c.lineJoin='round';c.strokeStyle='#fff';c.strokeText(q.txt,0,0);c.fillStyle=q.col;c.fillText(q.txt,0,0);c.restore();out.push({id:q.id,x:p[0],y:p[1],r:24*k,w,an:q.an,room:q.room,t:q.txt,sz,ld:q.lead,ust:!!p.ust})}};
  const typed=new Set(doc.items.filter(i=>i.m!=null).map(i=>Math.round(i.m))),auto=L=>len(typed.has(Math.round(L))?L:Math.round(L/10)*10);
- const base=ghost&&!o.export?[...doc.items,ghost]:doc.items,gor=base.filter(i=>i===ghost||(o.goster?o.goster(i):!hid(i))),noLen=!!lay('len').h,yakin=!o.export&&v.s/k>=YAKIN,KL=cols(),kd=new Map();
+ const base=ghost&&!o.export?[...doc.items,ghost]:doc.items,gor=base.filter(i=>i===ghost||(o.goster?o.goster(i):!hid(i))),noLen=!!lay('len').h,yakin=!o.export&&v.s/k>=YAKIN,uzak=!o.export&&v.s/k<UZAK,KL=cols(),kd=new Map();
  for(const i of gor){const q=i!==ghost&&i.t==='dim'&&(o.export||sel!==i.id)&&kolOf(i,KL);if(q&&gor.includes(q))kd.set(i,q)}
  const items=yakin?gor:gor.filter(i=>!kd.has(i));
  const hl=i=>!o.export&&sel===i.id,m=geo(base),ws=items.filter(i=>i.t==='wall');if(SOL)ws.sort((a,b)=>eskiG(b)-eskiG(a));
@@ -644,10 +644,13 @@ const Q=[],boxes=[],label=(txt,x,y,an,col,id,size=17,pr=1,alts=[])=>{if(an>Math.
   for(const[dx,dy]of[[0,hh+12*k],[0,-hh-12*k],[hw+tw+7*k,0],[-hw-tw-7*k,0]]){const q=[(x+dx-v.x)/v.s,(y+dy-v.y)/v.s];let z=Math.hypot(q[0]-mid[0],q[1]-mid[1]);for(const w of ws){const g=m.get(w.id),e=band(q,w,g),pad=(Math.abs(g.n[0])>.7?tw:10*k)/v.s;if(e.h>-pad&&e.h<g.T+pad&&e.l>-g.T&&e.l<e.L+g.T)z+=1e6}cand.push([z,x+dx,y+dy])}cand.sort((a,b)=>a[0]-b[0]);const at=cand.filter((q,n)=>!n||q[0]<1e6).map(q=>q.slice(1));if(!yakin&&hw>tw+2*k&&hh>8*k)at.unshift([x,y]);if(!yakin){for(const g of[12,20,30])for(const t of[0,.5,-.5,1,-1,1.4,-1.4])for(const z of[1,-1])at.push([x+z*(hw+g*k),y+t*(hh+8*k)],[x+t*(hw+8*k),y+z*(hh+g*k)]);at.push([x,y])}
   i._l=[t,at[0][0],at[0][1],0,colOf(i,BLUE),i.id,yakin||o.export?13:12,hl(i)?0:yakin?1.5:1,at.slice(1)]}
  if((prefs.area||o.odalar)&&!ghost)for(const q of o.odalar||areas().rooms){const xs=q.p[0].map(p=>p[0]),ys=q.p[0].map(p=>p[1]),sm=(Math.max(...xs)-Math.min(...xs))*v.s<150*k||(Math.max(...ys)-Math.min(...ys))*v.s<80*k,x=q.at[0]*v.s+v.x,y=q.at[1]*v.s+v.y;
+  /* çok uzaktan (bütün katlar yan yana) yalnız odasına sığan yazı görünür */
+  if(uzak){const en=(Math.max(...xs)-Math.min(...xs))*v.s,boy=(Math.max(...ys)-Math.min(...ys))*v.s,sig=(t,z)=>{c.font='600 '+z*k+'px '+FONT;return c.measureText(t).width<en},ad=q.tag&&boy>16*k&&sig(q.name,12),al=boy>(ad?32:16)*k&&sig(m2(q.a),12);
+   let n;if(ad)(n=label(q.name,x,y-(al?7:0)*k,0,INK,'',12,1)).room=q;if(al&&(ad||!q.tag)){const e=label(m2(q.a),x,y+(ad?7:0)*k,0,INK,'',12,2);e.room=q;e.bag=n}continue}
   if(!sm||q.tag)label(q.name,x,y-(sm?8:12)*k,0,INK,'',sm?13:16,-1).room=q;label(m2(q.a),x,y+(sm?8:11)*k,0,INK,'',sm?14:21,-1).room=q}
  for(const i of items){if(i.t==='pen'){c.beginPath();for(let n=0;n<i.p.length;n+=2)c.lineTo(i.p[n]*v.s+v.x,i.p[n+1]*v.s+v.y);if(i.p.length===2)c.lineTo(i.p[0]*v.s+v.x+.1,i.p[1]*v.s+v.y);
    if(hl(i)){c.strokeStyle='#9db8f5';c.lineWidth=12*k;c.stroke()}c.strokeStyle=colOf(i,INK);c.lineWidth=2.8*k;c.stroke()}}
- for(const i of items){if(i._l){if(!o.sade)label(...i._l);delete i._l}
+ for(const i of items){if(i._l){if(!o.sade&&(!uzak||hl(i)))label(...i._l);delete i._l}
   if(!isL(i))continue;const L=dist(i.a,i.b)*v.s,an=Math.atan2(i.b[1]-i.a[1],i.b[0]-i.a[0]),nx=-Math.sin(an),ny=Math.cos(an),mx=(X(i.a)+X(i.b))/2,my=(Y(i.a)+Y(i.b))/2;
   const dc=i.t==='dim'?colOf(i,RED):eskiG(i)?GRI:RED;
   if(kd.has(i)){/* yakından: ince çizgi, küçük yazı kolonun dışında, ait olduğu yere bağlı */
