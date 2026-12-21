@@ -85,6 +85,7 @@ textarea{width:100%;height:92px;border:2px solid var(--line);border-radius:8px;p
 #chips button{min-height:44px;padding:0 14px;border-radius:8px;background:var(--soft);font-weight:600}
 #ev{position:fixed;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column}
 #evU{display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 14px;background:var(--deep);color:#fff}#evU h1{flex:1;margin:0;font-size:22px;line-height:1.15;overflow-wrap:anywhere}#evU h1 small{display:block;font-size:14px;font-weight:500;color:#c9d6f7}#evG{width:48px;height:48px;margin-left:-8px;flex:none;display:grid;place-items:center}
+#evB{flex:none;min-height:46px;padding:0 16px;border:2px solid #8fa6dd;border-radius:8px;font-size:16px;font-weight:600}#dBi{width:min(760px,calc(100vw - 32px))}#dBi h2{overflow-wrap:anywhere}#biB p{margin:10px 0}#biB p:first-child{font-size:17px;font-weight:600}#biB td,#biB th{white-space:nowrap}#biB td:first-child{white-space:normal;overflow-wrap:anywhere}#biB td button{min-height:56px;font-size:17px}#biB small{display:block;font-size:14px;font-weight:500;color:#4b556b}#biB tfoot td{font-size:17px}@media(max-width:480px){#biB table{font-size:14px}#biB th,#biB td{padding:8px 2px;white-space:normal}#biB td:nth-child(2){white-space:nowrap}#biB th{font-size:13px}#biB td button{font-size:15px}#biB small{font-size:12px}#biB tfoot td{font-size:14px}#dBi .go button{font-size:16px}}
 #evO{flex:1;overflow:auto;padding:14px 14px 110px}#evO>*{max-width:900px;margin-left:auto;margin-right:auto}#list p{padding:28px 6px;font-size:18px;text-align:center}#list ul{margin:0;padding:0;list-style:none}
 #list li{display:flex;align-items:center;border-bottom:1px solid var(--line)}#list li>button:first-child{flex:1;display:flex;align-items:center;gap:14px;min-height:76px;padding:8px 6px;text-align:left;font-size:19px;font-weight:600}#list li>button:first-child:active{background:var(--soft)}
 #list li span{flex:1;overflow-wrap:anywhere}#list small{display:block;font-size:15px;font-weight:500;color:#4b556b}#list canvas{position:static;flex:none;width:80px;height:60px;border:1px solid var(--line);border-radius:6px}#list .kls>button:first-child svg{flex:none;width:52px;height:52px;margin:0 14px;fill:#ffd566;stroke:#c99700;stroke-width:1}#list .acik span{color:var(--blue)}
@@ -182,9 +183,10 @@ dialog p{margin:10px 0 0;font-size:15px}
 <dialog id="dChk"><h2>Ölçü kontrolü</h2><div id="cBody"></div><div class="go" style="grid-template-columns:1fr"><button class="ok" id="cNo">Kapat</button></div></dialog>
 <dialog id="dLay"><h2>Katmanlar</h2><ul id="lays"></ul><div id="curB"><p style="margin-bottom:6px">Yeni çizdiklerim nereye gitsin?</p><div id="curL"></div></div><div class="go"><button id="yNew">Yeni katman</button><button class="ok" id="yOk">Tamam</button></div></dialog>
 <dialog id="dText"><h2 id="txtT">Not yaz</h2><textarea id="txt" aria-label="Not"></textarea><div id="chips"></div><div class="go"><button id="tNo">Vazgeç</button><button class="ok" id="tOk">Ekle</button></div></dialog>
-<section id="ev" aria-label="Dosyalar"><div id="evU"><button id="evG" aria-label="Klasörlere dön"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></svg></button><h1 id="evT"></h1></div>
+<section id="ev" aria-label="Dosyalar"><div id="evU"><button id="evG" aria-label="Klasörlere dön"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></svg></button><h1 id="evT"></h1><button id="evB">Bina özeti</button></div>
  <div id="evO"><div id="list"></div><div id="evA"><div id="esit" hidden><p id="eP" role="status"></p><button id="eB"></button></div><div class="go"><button id="bIn">Yedekten yükle</button><button id="bOut">Yedek al</button></div><p id="bP" role="status"></p><input type="file" id="bF" accept=".json,.txt,application/json,text/plain" hidden></div></div>
  <button id="evY"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span></span></button></section>
+<dialog id="dBi"><h2 id="biT"></h2><div id="biB"></div><div class="go" style="grid-template-columns:1fr 1.6fr 1fr"><button id="biX">Excel</button><button id="biC">Listeyi kopyala</button><button class="ok" id="biO">Kapat</button></div></dialog>
 <dialog id="dMen"><h2 id="meT"></h2><ul id="meB"></ul><div class="go" style="grid-template-columns:1fr"><button id="meNo">Vazgeç</button></div></dialog>
 <dialog id="dSil"><h2 id="siT"></h2><p id="siP"></p><div class="go"><button id="siNo">Vazgeç</button><button class="ok" id="siOk" style="background:var(--red);border-color:var(--red)">Sil</button></div></dialog>
 <dialog id="dAd"><form id="adF"><h2 id="adT"></h2><div class="alan"><label class="w3"><span id="adL"></span><input id="adI" maxlength="60" autocomplete="off"></label><label class="w2" id="adA">Ada<input id="adAda" maxlength="12" inputmode="numeric" autocomplete="off"></label><label class="w2" id="adP">Parsel<input id="adPar" maxlength="12" inputmode="numeric" autocomplete="off"></label></div><p id="adH" role="status"></p><div class="go"><button type="button" id="adNo">Vazgeç</button><button class="ok" id="adOk"></button></div></form></dialog>
@@ -1011,7 +1013,7 @@ const NOK='<svg viewBox="0 0 24 24"><path d="M12 5v.1M12 12v.1M12 19v.1" stroke-
 function listUi(){if(!evVar())return;const box=$('list'),G=klasorler();if(evK!=null&&!G.some(g=>g.k===evK))evK=null;const g=G.find(g=>g.k===evK),t=$('evT'),ul=document.createElement('ul');box.textContent='';
  const sat=(bas,ad,alt,ac,men,cls)=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),m=document.createElement('small'),n=document.createElement('button');if(cls)li.className=cls;typeof bas==='string'?b.innerHTML=bas:b.append(bas);s.textContent=ad;m.textContent=alt;s.append(m);b.append(s);b.onclick=ac;n.className='nok';n.innerHTML=NOK;n.setAttribute('aria-label',ad+', işlemler');n.onclick=men;li.append(b,n);ul.append(li)};
  const dosya=d=>{const y=yAd(yer(d)),n=kusOpen(d);sat(minik(d),d.name,[trYaz(d),y&&!d.name.includes(y)&&y,n&&n+' açık kusur'].filter(Boolean).join(', '),()=>dosyaAc(d.id),()=>dosyaMen(d.id),d.id===doc.id&&'acik')};
- $('evG').hidden=!g;$('evA').hidden=!!g;$('evY').lastChild.textContent=g?'Yeni çizim':'Yeni klasör';t.textContent=g?kAd(g.y):'Klasörler';
+ $('evG').hidden=!g;$('evB').hidden=!g||!g.l.length;$('evA').hidden=!!g;$('evY').lastChild.textContent=g?'Yeni çizim':'Yeni klasör';t.textContent=g?kAd(g.y):'Klasörler';
  /* aynı yerin tarihleri alt alta, sonra sıradaki yer */
  const sira=l=>seriler(l).sort((a,b)=>trSira(a[0],b[0])).flat();
  if(g){const m=document.createElement('small');m.textContent=[kAlt(g.y),g.l.length?g.l.length+' çizim':''].filter(Boolean).join(', ');t.append(m);sira(g.l).forEach(dosya)}
@@ -1058,6 +1060,34 @@ $('yOk2').onclick=()=>{const c=S[yD.id],t=$('y_trh').value,not=$('y_not').value.
  const y=yTemiz({...yer(c),blok:$('y_blok').value,kat:$('y_kat').value,daire:$('y_daire').value}),Y=q=>{const e=yer(q);return{...e,blok:y.blok,kat:y.kat,daire:y.daire}};let z=false;if(t&&t!==tarih(c)){c.trh=t;z=true}if(not!==(c.not||'')){if(not)c.not=not;else delete c.not;z=true}
  for(const q of seri(c)){const n=Y(q),f=JSON.stringify(yer(q))!==JSON.stringify(n);if(f)yerYaz(q,n);if(f||z&&q===c)yazD(q)}$('name').value=doc.name;status();listUi()};
 $('dYer').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('yOk2').click()}};
+/* ---------- bina özeti ----------
+   Klasördeki her yerin son çizimi bir satırdır. Hiçbir şey kaydedilmez, açılınca çizimlerden hesaplanır. */
+/* hesaplar açık çizimi (doc) okur; f bitene kadar d açıkmış gibi yapılır */
+function icin(d,f){const o=doc;aKey=null;doc=d;try{return f()}finally{doc=o;aKey=null}}
+function binaT(g){const L=seriler(g.l).map(sonu).map(d=>icin(d,()=>{const y=yer(d),M=metraj(),T=karsT(M),H=tkHep(),k=tkSay(...H),ad=yAd(y)||d.name,is=[];
+  for(const i of kusL(d))if(!i.ok)is.push([odaOf(i),'Kusur '+i.no,[i.tur,i.s&&i.s.replace(/\s*\n\s*/g,' ')].filter(Boolean).join(': ')]);
+  for(const q of H)for(const m of q.l)if(m.v==='e'&&!m.q)is.push([q.ad,'Eksik',m.ad]);
+  for(const{x,l}of T.l)for(const q of l)if(q.dis)is.push([x.name,'Ölçü',PA[q.k]+': projede '+kY(q,q.p)+', yerinde '+kY(q,q.y)]);
+  return{d,y,ad,alt:[ad!==d.name&&d.name,trG(tarih(d))].filter(Boolean).join(', '),oda:M.R.length,a:M.a,b:areas().out,T,k,kus:kusOpen(d),is}}));
+ return L.sort(({y:x,ad:a},{y:z,ad:b})=>!x.blok-!z.blok||trS(x.blok,z.blok)||katNo(x.kat)-katNo(z.kat)||trS(x.kat,z.kat)||!x.daire-!z.daire||trS(x.daire,z.daire)||trS(a,b))}
+const bKon=k=>k.b===k.n?'Bakılmadı':k.e?k.e+' eksik':k.b?(k.n-k.b)+' / '+k.n:'Tamam',bPro=T=>T.var?T.dis?T.dis+' sınır dışı':T.olcsuz?'Eksik ölçü':'Uygun':'–',top=(L,f)=>L.reduce((t,q)=>t+f(q),0);
+let biG=null;
+function binaAc(){const g=klasorler().find(g=>g.k===evK);if(!g||!g.l.length)return;const b=$('biB'),P=(s,c)=>{const e=document.createElement('p');e.textContent=s;if(c)e.className=c;b.append(e)};b.textContent='';$('biT').textContent=kAd(g.y)+', bina özeti';const var_=!!window.polygonClipping;$('biX').hidden=$('biC').hidden=!var_;
+ if(var_){const L=binaT(g),t=document.createElement('table'),n=L.filter(q=>q.is.length).length;biG={g,L};P(n?L.length+' yerin '+n+' tanesinde açık iş var.':'Açık iş yok.',n?'kir':'');
+  tRow(t.createTHead(),['Yer','Net alan','Proje','Kontrol','Kusur'],'th');const z=t.createTBody();
+  for(const q of L){const e=tBtn('',()=>{$('dBi').close();dosyaAc(q.d.id)}),m=document.createElement('small');m.textContent=q.alt;e.append(q.ad,m);tRow(z,[e,q.oda?m2(q.a):'–',kS(bPro(q.T),q.T.dis),kS(bKon(q.k),q.k.e),q.kus?kS(q.kus,1):'–'])}
+  const D=top(L,q=>q.T.dis),E=top(L,q=>q.k.e),K=top(L,q=>q.kus);tRow(t.createTFoot(),['Toplam',m2(top(L,q=>q.a)),D?D+' sınır dışı':'–',E?E+' eksik':'–',K||'–']);b.append(t);
+  if(L.some(q=>!q.oda))P('Alanı çıkmayan çizimde kapalı oda yok, toplama girmedi.');P('Her yerin son tarihli çizimi sayılır. Çizimi açmak için adına dokun.')}
+ else P('Alan hesabı yükleniyor, birazdan tekrar aç. İnternet bağlantısı gerekir.');
+ if(!$('dBi').open)$('dBi').showModal();$('biO').focus({preventScroll:true});$('dBi').scrollTop=0}
+$('evB').onclick=binaAc;$('biO').onclick=()=>$('dBi').close();
+function binaXls({g,L}){const B=v=>({v,s:1}),r0=4,r1=r0+L.length-1,S=(c,v,s=3)=>({v,s,f:`SUM(${c}${r0}:${c}${r1})`}),N=v=>({v,s:4}),p=q=>q.T.tam&&q.T.p?q.T.p/1e6:null;
+ return xlsx([{n:'Bina özeti',w:[26,24,12,14,14,16,14,12,12,14],r:[[B(yProje(g.y)+', bina özeti')],[],['Yer','Çizim','Tarih','Net alan (m²)','Brüt alan (m²)','Projede alan (m²)','Fark (m²)','Sınır dışı','Eksik','Açık kusur'].map(B),
+   ...L.map((q,n)=>[q.ad,q.d.name,trG(tarih(q.d)),q.oda?q.a/1e6:null,q.oda?q.b/1e6:null,p(q),p(q)==null?null:{v:(q.a-q.T.p)/1e6,f:`D${r0+n}-F${r0+n}`},q.T.var?N(q.T.dis):'Girilmedi',q.k.b===q.k.n?'Bakılmadı':N(q.k.e),N(q.kus)]),
+   [B('Toplam'),null,null,S('D',top(L,q=>q.a)/1e6),S('E',top(L,q=>q.oda?q.b:0)/1e6),null,null,S('H',top(L,q=>q.T.dis),4),S('I',top(L,q=>q.k.b===q.k.n?0:q.k.e),4),S('J',top(L,q=>q.kus),4)]]},
+  {n:'Açık işler',w:[26,18,12,60],r:[['Yer','Oda','Tür','Açıklama'].map(B),...L.flatMap(q=>q.is.map(i=>[q.ad,...i]))]}])}
+$('biX').onclick=async()=>{const b=$('biX');try{await saveFile((yProje(biG.g.y)+' bina özeti').replace(/[\\/:*?"<>|]/g,'-')+'.xlsx',binaXls(biG))}catch(e){b.textContent='İndirilemedi';setTimeout(()=>b.textContent='Excel',2000)}};
+$('biC').onclick=async()=>{const{g,L}=biG,b=$('biC'),o=[yProje(g.y)+', bina özeti'];for(const q of L){o.push('',q.ad+(q.oda?': '+m2(q.a):'')+(q.is.length?'':', açık iş yok'));for(const i of q.is)o.push('- '+[i[0],i[1],i[2]].filter(Boolean).join(', '))}o.push('','Toplam net alan: '+m2(top(L,q=>q.a)));try{await navigator.clipboard.writeText(o.join('\n'));b.textContent='Kopyalandı'}catch(e){b.textContent='Kopyalanamadı'}setTimeout(()=>b.textContent='Listeyi kopyala',2000)};
 /* ---------- metraj ----------
    Tavan yüksekliği mm: dairenin doc.th, odaya özel olan oda etiketinin h alanı (adsız odada s boş etiket).
    Duvar = çevre × yükseklik − kapı ve pencere boşlukları. İki odanın arasındaki kapı ikisinden de düşülür, listede bir sayılır. */
