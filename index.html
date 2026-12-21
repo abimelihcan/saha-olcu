@@ -582,8 +582,13 @@ function render(c,v,k,o={}){
  c.lineCap='round';c.lineJoin='round';
 const Q=[],boxes=[],label=(txt,x,y,an,col,id,size=17,pr=1,alts=[])=>{if(an>Math.PI/2-.01)an-=Math.PI;if(an<-Math.PI/2-.01)an+=Math.PI;const q={txt,at:[[x,y],...alts],an,col,id,size,pr};Q.push(q);return q};
  /* önemli yazı önce; sığmayan küçük yazı yakınlaştırınca görünür */
- const flush=()=>{Q.sort((a,b)=>a.pr-b.pr);for(const q of Q){c.font='600 '+q.size*k+'px '+FONT;c.textAlign='center';c.textBaseline='middle';const w=c.measureText(q.txt).width/2,h=q.size*k*.46,cs=Math.abs(Math.cos(q.an)),sn=Math.abs(Math.sin(q.an)),bx=w*cs+h*sn,by=w*sn+h*cs;
-   let p=q.at.find(p=>!boxes.some(b=>Math.abs(b[0]-p[0])<b[2]+bx+1*k&&Math.abs(b[1]-p[1])<b[3]+by+1*k));if(!p){if(q.pr>0)continue;p=q.at[0]}
+  /* yazılmış ölçü (dar) hiç gizlenmez ve başka ölçünün çizgisine ait sanılacağı yere konmaz: önce kendi çizgisinin yanı, sonra üstü, sonra küçülerek, en son ince çizgiyle bağlı boş yer.
+     Kısa çizginin yeri az olduğundan önce o yerleşir. DL: ekrandaki ölçü çizgileri */
+ const DL=[],keser=(d,p,bx,by)=>{let a=0,b=1;for(const e of[0,1]){const s=d.a[e],v=d.b[e]-s,m=e?by:bx,l=p[e]-m-s,u=p[e]+m-s;if(Math.abs(v)<1e-6){if(l>0||u<0)return false;continue}a=Math.max(a,Math.min(l/v,u/v));b=Math.min(b,Math.max(l/v,u/v))}return a<=b};
+ const flush=()=>{Q.sort((a,b)=>a.pr-b.pr||(a.dar?a.dar.L:0)-(b.dar?b.dar.L:0));for(const q of Q){c.textAlign='center';c.textBaseline='middle';let sz,w,bx,by;const cs=Math.abs(Math.cos(q.an)),sn=Math.abs(Math.sin(q.an)),bul=(s,at,uy)=>{sz=s;c.font='600 '+s*k+'px '+FONT;w=c.measureText(q.txt).width/2;const h=s*k*.46;bx=w*cs+h*sn;by=w*sn+h*cs;return at.find(p=>!boxes.some(b=>Math.abs(b[0]-p[0])<b[2]+bx+1*k&&Math.abs(b[1]-p[1])<b[3]+by+1*k)&&(!uy||uy(p)))};
+   let p;if(q.dar){const D=q.dar,ot=DL.filter(d=>d!==D),pa=ot.filter(d=>Math.abs(Math.sin(d.an-D.an))<.2),yan=p=>{const o=p.ust?9*k:17*k;return!pa.some(d=>seg(p,d.a,d.b).d<o||keser(d,p,bx,by))},tem=p=>yan(p)&&!ot.some(d=>keser(d,p,bx,by)),uz=p=>!ot.some(d=>keser(d,p,bx,by));
+     for(const s of[17,14,12])if(p=bul(s,q.at,tem)||bul(s,q.at,yan))break;if(!p&&(p=bul(13,D.uzak,uz)||bul(13,D.uzak)))q.lead=D.M;if(!p)p=bul(12,q.at);if(p&&p.ust){c.save();c.translate(p[0],p[1]);c.rotate(q.an);c.fillStyle='#fff';c.fillRect(-w-3*k,-sz*k*.5,2*w+6*k,sz*k);c.restore()}}
+   else p=bul(q.size,q.at);if(!p){if(q.pr>0)continue;p=q.at[0]}
    boxes.push([p[0],p[1],bx,by]);if(q.lead){const dx=q.lead[0]-p[0],dy=q.lead[1]-p[1],t=Math.min((bx+2*k)/(Math.abs(dx)||1e-6),(by+2*k)/(Math.abs(dy)||1e-6));if(t<1){c.strokeStyle=q.col;c.lineWidth=k;c.beginPath();c.moveTo(p[0]+dx*t,p[1]+dy*t);c.lineTo(...q.lead);c.stroke();c.beginPath();c.arc(...q.lead,2*k,0,7);c.fillStyle=q.col;c.fill()}}c.save();c.translate(p[0],p[1]);c.rotate(q.an);c.lineWidth=5*k;c.lineJoin='round';c.strokeStyle='#fff';c.strokeText(q.txt,0,0);c.fillStyle=q.col;c.fillText(q.txt,0,0);c.restore();out.push({id:q.id,x:p[0],y:p[1],r:24*k,w,an:q.an,room:q.room})}};
  const typed=new Set(doc.items.filter(i=>i.m!=null).map(i=>Math.round(i.m))),auto=L=>len(typed.has(Math.round(L))?L:Math.round(L/10)*10);
  const base=ghost&&!o.export?[...doc.items,ghost]:doc.items,gor=base.filter(i=>i===ghost||(o.goster?o.goster(i):!hid(i))),noLen=!!lay('len').h,yakin=!o.export&&v.s/k>=YAKIN,KL=cols(),kd=new Map();
@@ -639,7 +644,9 @@ const Q=[],boxes=[],label=(txt,x,y,an,col,id,size=17,pr=1,alts=[])=>{if(an>Math.
    x=X(i.a)+(X(i.b)-X(i.a))*u-g.n[0]*(lw+14*k);y=Y(i.a)+(Y(i.b)-Y(i.a))*u-g.n[1]*(lw+14*k);alts=[.5,.4,.6,.3,.7,.22,.78,.15,.85].filter(e=>e*L>26*k&&(1-e)*L>26*k&&!op.some(q=>q[0]<e+26*k/L&&q[1]>e-26*k/L)).map(e=>[X(i.a)+(X(i.b)-X(i.a))*e-g.n[0]*(lw+14*k),Y(i.a)+(Y(i.b)-Y(i.a))*e-g.n[1]*(lw+14*k)])}
   if(i.t==='wall'&&(o.boy?!o.boy(i):noLen)&&i!==ghost&&!hl(i))continue;
   if(i===ghost)label(len(dist(i.a,i.b)),x,y,an,dc,i.id,20,-3);
-  else if(i.m!=null)label(len(i.m),x,y,an,dc,i.id,17,0,alts);
+  else if(i.m!=null){const q=label(len(i.m),x,y,an,dc,i.id,17,0,alts);if(i.t==='dim'){const X0=X(i.a),Y0=Y(i.a),dx=X(i.b)-X0,dy=Y(i.b)-Y0,uz=[],at=(u,z)=>[X0+dx*u+nx*z*k,Y0+dy*u+ny*z*k];
+    for(const u of[.4,.6,.3,.7,.2,.8])q.at.push(at(u,-14),at(u,14));if(L>95*k)for(const u of[.5,.4,.6,.3,.7])q.at.push(Object.assign(at(u,0),{ust:1}));
+    for(const g of[30,46,62,80,100])for(const e of[0,-22,22,-44,44])for(const z of[-1,1])uz.push([mx+nx*z*g*k+Math.cos(an)*e*k,my+ny*z*g*k+Math.sin(an)*e*k]);q.dar={L,an,a:[X0,Y0],b:[X0+dx,Y0+dy],M:[mx,my],uzak:uz};DL.push(q.dar)}}
   else if(i.t!=='line'&&L>44*k)label(auto(dist(i.a,i.b)),x,y,an,dc!==RED&&!o.odalar?dc:'#4b556b',i.id,15,hl(i)?0:2-Math.min(1,L/k/2000),alts)}
  for(const i of items)if(i.t==='text'){c.font='600 '+17*k+'px '+FONT;c.textAlign='left';c.textBaseline='middle';const x=i.x*v.s+v.x,y=i.y*v.s+v.y,ls=i.s.split('\n');let w=0;
    ls.forEach(l=>w=Math.max(w,c.measureText(l).width));if(hl(i)){c.fillStyle='#cfdcfb';c.fillRect(x-6*k,y-14*k,w+12*k,ls.length*22*k+6*k)}
@@ -818,7 +825,7 @@ function hit(sx,sy){const p=toW(sx,sy),r=20/V.s,KL=cols(),I=shown().filter(i=>i.
  for(const i of I)if(i.t==='door'||i.t==='win'){const f=wallFrame(i);if(f&&dist(p,[f.x,f.y])<Math.max(i.w/2,r)&&Math.abs(band(p,f.w,f.g).h-f.g.T/2)<Math.max(r,f.g.T/2))return i}
  let best=null,bd=r;for(const i of I){let d=1e9;if(i.t==='wall'){const g=geo(doc.items).get(i.id),o=g.T/2,q=[g.n[0]*o,g.n[1]*o];d=Math.max(0,seg(p,[i.a[0]+q[0],i.a[1]+q[1]],[i.b[0]+q[0],i.b[1]+q[1]]).d-o)}else if(isL(i))d=seg(p,i.a,i.b).d;else if(i.t==='pen')for(let n=0;n<i.p.length;n+=2)d=Math.min(d,n+3<i.p.length?seg(p,[i.p[n],i.p[n+1]],[i.p[n+2],i.p[n+3]]).d:dist(p,[i.p[n],i.p[n+1]]));if(d<bd){bd=d;best=i}}
  return best}
-function hitLabel(x,y){let l=null;for(const q of labels){const c=Math.cos(-q.an),s=Math.sin(-q.an),dx=x-q.x,dy=y-q.y;if(Math.abs(dx*c-dy*s)<q.w+12&&Math.abs(dx*s+dy*c)<20)l=q}return l&&(l.room?{t:'tag',room:l.room}:get(l.id))}
+function hitLabel(x,y){let l=null,en=1e9;for(const q of labels){const c=Math.cos(-q.an),s=Math.sin(-q.an),dx=x-q.x,dy=y-q.y,u=Math.abs(dx*c-dy*s),v=Math.abs(dx*s+dy*c),e=Math.max(0,u-q.w)+v;if(u<q.w+12&&v<20&&e<=en){l=q;en=e}}return l&&(l.room?{t:'tag',room:l.room}:get(l.id))}
 const P=new Map();let act=null,pinch=null,penSeen=false;
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function cancel(){if(!act)return;if(act.moved||act.k==='era'){doc.items=JSON.parse(hist[hi])}act=null;ghost=null;guide=null;draw()}
