@@ -250,11 +250,11 @@ async function flush(){if(!cloud||!cloud.ready)return;if(busy)return push();busy
   try{const ok=await fb.s.runTransaction(fb.db,async t=>{const q=await t.get(ref),cur=q.exists()?q.data().upd:0;if(cur===u)return true;if(cur>base)return false;t.set(ref,{...v,at:fb.s.serverTimestamp()});return true});
    if(cloud!==me)break;if(ok){saved[d.id]=u;keepSaved();esErr='';esAt=Date.now()}else late=true}catch(e){if(cloud===me)esFail(e);bad=true;break}}
  busy=false;esUi();if(cloud!==me)return;
- if(late){me.at=null;pull(200)}else if(bad)push(30000);else if(Object.values(S).some(dirty))push()}
+ if(late){me.at=null;pull(200)}else if(bad)push(30000);else if(Object.values(S).some(dirty))push();if(!bad)fEsit()}
 function pull(ms=0){if(!cloud)return;clearTimeout(lT);lT=setTimeout(pullNow,ms)}
 async function pullNow(){const me=cloud;if(!me)return;if(pulling||mesgul())return pull(5000);pulling=true;let next=60000;
- try{const c=fb.s.collection(fb.db,'users',me.uid,'cizimler'),r=await fb.s.getDocs(me.at?fb.s.query(c,fb.s.where('at','>',me.at)):c);
-  if(cloud!==me)return;if(mesgul())next=5000;else{merge(r.docs.map(q=>q.data()),me);me.ready=true;esErr='';esAt=Date.now();push(200)}}
+ try{const c=fb.s.collection(fb.db,'users',me.uid,'cizimler'),r=await fb.s.getDocs(fb.s.query(c,fb.s.where('at','>',me.at||new Date(0))));
+  if(cloud!==me)return;if(mesgul())next=5000;else{merge(r.docs.map(q=>q.data()),me);me.ready=true;esErr='';esAt=Date.now();push(200);fEsit()}}
  catch(e){if(cloud===me)esFail(e);next=30000}
  finally{pulling=false;esUi();if(cloud)pull(cloud===me?next:0)}}
 function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,a.items,a.layers,a.yer,a.th,a.sn,a.tk,a.trh,a.not,a.dz])===JSON.stringify([b.name,b.items,b.layers,b.yer,b.th,b.sn,b.tk,b.trh,b.not,b.dz]),put=d=>{S[d.id]=d;lsSet(PRE+d.id,JSON.stringify(d))};
@@ -267,6 +267,21 @@ function merge(vs,me){let re=false,n=0;const same=(a,b)=>JSON.stringify([a.name,
  keepSaved();
  if(re){if(S[doc.id].del){cizAc(sample());if(!evVar()){evAc(null);bSay('Açık olan çizim başka cihazda silindi.')}}else cizAc(S[doc.id])}else if(doc.sample&&live()[0])cizAc(live()[0]);
  listUi();if(n)toast('Aynı çizim iki cihazda değişmiş. İkisi de listede duruyor.')}
+/* Kusur fotoğrafları: çizimlerle aynı yerde, 'foto-<id>' adlı ayrı belgede {foto:1,b}. 'at' alanı bilerek yok, çizimler çekilirken inmezler.
+   Cihazdaki kayıtta y: fotoğrafın durduğu hesap. Ücretsiz alan 1 GB ve çizimlerle ortak; FSIN fotoğraftan sonrası gönderilmez. */
+const FSIN=2000,fYok=new Map();let fBusy=false,fTek=false,fBek=0,fT=0;
+async function fKucuk(b){for(const[m,q]of[[1600,.6],[1200,.6],[900,.5]]){if(b.size<9e5)break;const im=await createImageBitmap(b),k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();b=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('resim')),'image/jpeg',q))}return b}
+async function fEsit(){const me=cloud;if(!me||!me.ready)return;if(fBusy){fTek=true;return}fBusy=true;fTek=false;clearTimeout(fT);let hata=false;
+ try{const u=fUsed(),var1=new Set(await fKeys()),gon=[],al=[];for(const id of u)if(var1.has(id)){const o=await fGet(id);if(o&&o.y!==me.uid)gon.push(id)}else al.push(id);
+  fBek=gon.length;esUi();
+  if(u.size<=FSIN)for(const id of gon){if(cloud!==me)break;let o=await fGet(id);if(!o)continue;const b=await fKucuk(o.b),B=fb.s.Bytes.fromUint8Array(new Uint8Array(await b.arrayBuffer()));
+   try{await fb.s.setDoc(cRef('foto-'+id),{foto:1,b:B})}catch(e){hata=true;break}
+   if(cloud!==me)break;o=await fGet(id);if(o){o.y=me.uid;await fPut(o)}fBek--;esUi()}
+  for(const id of al){if(cloud!==me||hata)break;const y=fYok.get(id);if(y&&Date.now()<y.t)continue;let q;try{q=await fb.s.getDoc(cRef('foto-'+id))}catch(e){hata=true;break}
+   if(cloud!==me)break;const v=q.exists()&&q.data();if(!v||!v.b){const s=Math.min(36e5,y?y.s*2:3e4);fYok.set(id,{s,t:Date.now()+s});continue}
+   fYok.delete(id);if(!await fGet(id))await fPut({id,b:new Blob([v.b.toUint8Array()],{type:'image/jpeg'}),t:Date.now(),y:me.uid});const i=kD&&kGet();if(i&&(i.f||[]).includes(id))kFoto()}
+ }catch(e){hata=true}
+ fBusy=false;if(cloud!==me)fBek=0;esUi();if(hata)fT=setTimeout(fEsit,30000);else if(fTek||cloud&&cloud!==me)fEsit()}
 async function connect(){if(!FB||framed()||fbOn)return;fbOn=true;esUi();
  try{const[a,u,s]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(FBV+'firebase-'+n+'.js'))),app=a.initializeApp(FB),auth=u.getAuth(app);auth.languageCode='tr';fb={u,s,auth,db:s.getFirestore(app)};
   u.onAuthStateChanged(auth,x=>{fb.ok=true;if(x&&cloud&&cloud.uid===x.uid)return;clearTimeout(pT);clearTimeout(lT);esErr='';esAt=0;saved={};cloud=x?{uid:x.uid,mail:x.email}:null;
@@ -275,7 +290,7 @@ async function connect(){if(!FB||framed()||fbOn)return;fbOn=true;esUi();
 function esUi(){status();$('esit').hidden=!FB||framed();const b=$('eB'),n=Object.values(S).filter(dirty).length;b.hidden=!fb||!fb.ok;delete b.dataset.s;
  b.textContent=cloud?'Çıkış yap':'Google ile giriş yap';
  $('eP').textContent=!fb||!fb.ok?'Eşitleme için internete bağlan.':!cloud?'Çizimler yalnızca bu cihazda. Diğer cihazlarda da görmek için giriş yap.':
-  cloud.mail+': '+(esErr==='izin'?'bu hesabın eşitleme izni yok.':(n?n+' çizim gönderilmeyi bekliyor':esAt?'hepsi eşitlendi, '+new Date(esAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'eşitleniyor')+(esErr?'. İnternet gelince devam eder.':'.'))}
+  cloud.mail+': '+(esErr==='izin'?'bu hesabın eşitleme izni yok.':(n||fBek?[n&&n+' çizim',fBek&&fBek+' fotoğraf'].filter(Boolean).join(' ve ')+(fBek&&!n&&fUsed().size>FSIN?' gönderilemedi, ücretsiz alan doldu':' gönderilmeyi bekliyor'):esAt?'hepsi eşitlendi, '+new Date(esAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'eşitleniyor')+(esErr?'. İnternet gelince devam eder.':'.'))}
 $('eB').onclick=async()=>{const b=$('eB');
  if(cloud){if(b.dataset.s)return fb.u.signOut(fb.auth);b.dataset.s=1;b.textContent='Çıkılsın mı?';setTimeout(()=>{if(b.dataset.s)esUi()},3000);return}
  try{await fb.u.signInWithPopup(fb.auth,new fb.u.GoogleAuthProvider())}catch(e){const c=e&&e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;
@@ -903,7 +918,7 @@ const fTx=async(m,f)=>{const db=await fOpen();return new Promise((ok,no)=>{const
 const fGet=id=>fTx('readonly',s=>s.get(id)),fPut=o=>fTx('readwrite',s=>s.put(o)),fKeys=()=>fTx('readonly',s=>s.getAllKeys());
 const fUsed=()=>new Set(live().flatMap(d=>kusL(d).flatMap(i=>i.f||[])));
 /* hiçbir çizimde geçmeyen fotoğraf 30 gün sonra silinir; arada geri alma ve yedekten dönme çalışsın */
-async function fClean(){try{const u=fUsed(),now=Date.now();for(const id of await fKeys()){const o=await fGet(id);if(!o)continue;if(u.has(id)){if(o.bos){delete o.bos;await fPut(o)}}else if(!o.bos){o.bos=now;await fPut(o)}else if(now-o.bos>2592e6)await fTx('readwrite',s=>s.delete(id))}}catch(e){}}
+async function fClean(){try{const u=fUsed(),now=Date.now();for(const id of await fKeys()){const o=await fGet(id);if(!o)continue;if(u.has(id)){if(o.bos){delete o.bos;await fPut(o)}}else if(!o.bos){o.bos=now;await fPut(o)}else if(now-o.bos>2592e6){if(o.y){/* buluttaki de silinir; çizimler güncel değilse bekler */if(!cloud||!cloud.ready||cloud.uid!==o.y||fUsed().has(id))continue;await fb.s.deleteDoc(cRef('foto-'+id))}await fTx('readwrite',s=>s.delete(id))}}}catch(e){}}
 async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('resim')),'image/jpeg',.8))}
 let kD=null,kUrl=[],fNow=null,kTok=0;
@@ -911,13 +926,14 @@ const kGet=()=>kD&&S[kD.doc]&&S[kD.doc].items.find(i=>i.id===kD.id);
 function kKeep(){if(!kD)return;if(doc.id===kD.doc){commit();ui()}else{const d=S[kD.doc];d.upd=Math.max(Date.now(),d.upd+1);lsSet(PRE+d.id,JSON.stringify(d));push()}}
 function kSave(){const i=kGet();if(!i)return;const s=$('kS').value.trim().slice(0,1000);if(s)i.s=s;else delete i.s;if($('kOk').checked)i.ok=1;else delete i.ok;kKeep()}
 function kusYeni(p){const o={id:uid(),t:'kus',no:kusL(doc).reduce((m,i)=>Math.max(m,i.no||0),doc.ksn||0)+1,x:Math.round(p[0]),y:Math.round(p[1])},b=tkBek;if(b&&b.doc===doc.id){o.tur=b.tur;o.s=b.ad}put(o,true);if(b&&b.doc===doc.id)tkYaz(b.y,b.k,'e:'+o.id);commit();kusAc(get(o.id),true)}
-function kusAc(i,yeni){if(!i)return;sel=null;kD={doc:doc.id,id:i.id};const o=odaOf(i);$('kT').textContent='Kusur '+i.no+(o?', '+o:'');$('kS').value=i.s||'';$('kOk').checked=!!i.ok;$('kP').textContent='';const b=$('kDel');delete b.dataset.s;b.textContent=yeni?'Vazgeç':'Sil';b.dataset.y=yeni?1:'';kTur(i);kFoto();$('dKus').showModal();$('kTamam').focus()}
+function kusAc(i,yeni){if(!i)return;sel=null;kD={doc:doc.id,id:i.id};fSor.clear();const o=odaOf(i);$('kT').textContent='Kusur '+i.no+(o?', '+o:'');$('kS').value=i.s||'';$('kOk').checked=!!i.ok;$('kP').textContent='';const b=$('kDel');delete b.dataset.s;b.textContent=yeni?'Vazgeç':'Sil';b.dataset.y=yeni?1:'';kTur(i);kFoto();$('dKus').showModal();$('kTamam').focus()}
 function kTur(i){$('kC').innerHTML=KT.map(t=>`<button data-s="${t}" aria-pressed="${t===i.tur}">${t}</button>`).join('')}
 $('kC').onclick=e=>{const b=e.target.closest('button'),i=kGet();if(!b||!i)return;if(i.tur===b.dataset.s)delete i.tur;else i.tur=b.dataset.s;kTur(i);kSave()};
+const fSor=new Set();/* bu pencere açıkken bir kez istenenler */
 async function kFoto(){const i=kGet(),box=$('kF'),me=kD,tok=++kTok,url=[],l=[];
  for(const id of i&&i.f||[]){const b=document.createElement('button');let o=null;try{o=await fGet(id)}catch(e){}if(kD!==me||tok!==kTok)return url.forEach(u=>URL.revokeObjectURL(u));
   if(o){const u=URL.createObjectURL(o.b);url.push(u);const m=document.createElement('img');m.src=u;m.alt='Kusur fotoğrafı';b.append(m);b.onclick=()=>{fNow={id,b:o.b};$('fI').src=u;const d=$('fDel');delete d.dataset.s;d.textContent='Sil';$('dFoto').showModal()}}
-  else{b.textContent='Fotoğraf çekildiği cihazda';b.disabled=true}l.push(b)}
+  else{b.textContent=cloud?'Fotoğraf henüz bu cihaza gelmedi':'Fotoğraf çekildiği cihazda';b.disabled=true;if(cloud&&!fSor.has(id)){fSor.add(id);fYok.delete(id);fEsit()}}l.push(b)}
  box.replaceChildren(...l);kUrl.forEach(u=>URL.revokeObjectURL(u));kUrl=url}
 async function kEkle(files){const me=kD;if(!me||!files.length)return;$('kP').textContent='Fotoğraf kaydediliyor';let bad=0;
  for(const f of files)try{const b=await shrink(f),id='f'+uid();await fPut({id,b,t:Date.now()});const d=S[me.doc],i=d&&!d.del&&d.items.find(q=>q.id===me.id);if(!i)continue;i.f=[...(i.f||[]),id];const now=kD;kD=me;kKeep();kD=now}catch(e){bad++}
@@ -1512,7 +1528,7 @@ function rUi(){const a=rAyar(),K=kusL(doc),oda=areas().rooms.length,n=[];$('rKT'
  if(!window.polygonClipping)n.push('Alan hesabı henüz yüklenmedi, rapor alansız çıkar. İnternete bağlanıp tekrar aç.');
  else if(oda){const q=missing(),sk=doc.skip||{},e=q.sus.length+q.rooms.reduce((t,x)=>t+x.l.filter(z=>!sk[z.k]).length,0);if(e)n.push('Kontrol listesinde '+e+' eksik veya şüpheli ölçü var.')}
  if(doc.items.some(hid))n.push('Gizli katmanlar rapora girmez.');const is=rKus(a).flatMap(i=>i.f||[]),yaz=()=>$('rP').textContent=n.join(' ');yaz();
- if(is.length)fKeys().then(k=>{const s=new Set(k),y=is.filter(i=>!s.has(i)).length;if(y&&rAyar().kus){n.push(y+' fotoğraf bu cihazda yok. Fotoğraflı rapor için raporu çekildiği cihazda al.');yaz()}}).catch(()=>{})}
+ if(is.length)fKeys().then(k=>{const s=new Set(k),y=is.filter(i=>!s.has(i)).length;if(y&&rAyar().kus){n.push(y+' fotoğraf bu cihazda yok. '+(cloud?'İnternete bağlıyken birazdan gelir, sonra raporu al.':'Fotoğraflı rapor için raporu çekildiği cihazda al.'));yaz()}}).catch(()=>{})}
 function rapAc(){closePad();if(!bounds())return toast('Önce bir şeyler çiz.');const a=rAyar();$('rT').value=seri(doc).length>1?tarih(doc):new Date(doc.sample?Date.now():doc.upd).toLocaleDateString('sv-SE');$('rAd').value=a.ad;$('rUn').value=a.unvan;for(const[i,k]of[['rOda','oda'],['rMet','met'],['rPro','pro'],['rTes','tes'],['rKus','kus'],['rGid','gid']])$(i).checked=a[k];$('rHata').textContent='';rUi();$('dRap').showModal();$('rWord').focus()}
 const rYaz=()=>{prefs.rap={ad:$('rAd').value.trim(),unvan:$('rUn').value.trim(),oda:$('rOda').checked,met:$('rMet').checked,pro:$('rPro').checked,tes:$('rTes').checked,kus:$('rKus').checked,gid:$('rGid').checked};savePrefs()};
 $('dRap').onchange=()=>{rYaz();rUi()};$('rNo').onclick=()=>$('dRap').close();$('dRap').addEventListener('cancel',e=>{if(rIs)e.preventDefault()});
