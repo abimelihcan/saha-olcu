@@ -920,26 +920,40 @@ for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preve
 /* ---------- ölçerek çizme ----------
    Oda aracında "Ölçerek çiz": duvarlar sırayla ölçülür, her biri yazılan boyda çizilir. Duvarın a-b çizgisi iç yüz olduğundan ölçüler uç uca eklenir.
    ids: bu odanın duvarları; durum kaydedilmez. Oda kapanırken kalan küçük fark (KPT'ye kadar) o yöndeki en uzun duvara verilir, yazılan ölçü değişmez.
-   Dört duvarlı odada çapraz ölçü köşelerin gerçek açısını bulur. */
+   Dört duvarlı odada çapraz ölçü köşelerin gerçek açısını bulur.
+   Kapı ve pencere: köşeden uzaklık, en, yükseklik ölçülür. op: {id,l: köşeden uzaklık,s: 0 duvarın başı, 1 sonu}; duvarın boyu değişince yeri köşeye göre korunur. */
 let OLC=null;const YON=[[1,0],[0,1],[-1,0],[0,-1]],YAD=['sağa','aşağı','sola','yukarı'],KPT=150;
 const oW=()=>OLC.ids.map(get),oUc=()=>{const w=oW();return w.length?w[w.length-1].b:OLC.a},oYon=w=>{const x=w.b[0]-w.a[0],y=w.b[1]-w.a[1];return Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?1:3)};
 function olcBak(){if(tool==='alt'&&!doc.al)tool='wall';if(tool!=='olc'){OLC=null;return}
  if(OLC&&OLC.doc!==doc.id&&OLC.orn){OLC.doc=doc.id;OLC.orn=false}
  if(!OLC||OLC.doc!==doc.id){OLC=null;tool='room';return}
- const n=OLC.ids.findIndex(id=>!get(id));if(n>=0){OLC.ids=OLC.ids.slice(0,n);OLC.son=null;OLC.d=OLC.ds[n];if(n)OLC.on=OLC.ds[n-1];else if(OLC.ham)OLC.a=[...OLC.ham]}}
-function olcBas(){closePad();$('toast').hidden=true;sel=null;tool='olc';OLC={doc:doc.id,orn:!!doc.sample,ids:[],ds:[],a:null,d:0,on:0,sg:1,yer:true,son:null};
+ const n=OLC.ids.findIndex(id=>!get(id));if(n>=0){OLC.ids=OLC.ids.slice(0,n);OLC.son=null;if(OLC.sec){OLC.sec=null;OLC.yer=false}OLC.d=OLC.ds[n];if(n)OLC.on=OLC.ds[n-1];else if(OLC.ham)OLC.a=[...OLC.ham]}}
+function olcBas(){closePad();$('toast').hidden=true;sel=null;tool='olc';OLC={doc:doc.id,orn:!!doc.sample,ids:[],ds:[],op:[],ac:null,sec:null,a:null,d:0,on:0,sg:1,yer:true,son:null};
  if(!doc.items.some(i=>i.t==='wall'||i.t==='col')){OLC.a=[0,0];OLC.yer=false;V={x:W*.2,y:H*.25,s:.1};return olcSor()}ui()}
-function olcYer(p){const q=snap(p);guide=null;OLC.ham=q;OLC.a=[...q];OLC.yer=false;olcSor()}
+function olcYer(p){if(OLC.sec)return olcDuv(p);const q=snap(p);guide=null;OLC.ham=q;OLC.a=[...q];OLC.yer=false;olcSor()}
 /* var olan duvarın üstünden başlanırsa ilk köşe yeni odanın tarafındaki yüze geçer. d: ilk duvarın yönü, ic: odanın kaldığı yön */
 function olcIlk(d,ic){if(!OLC.ham)return OLC.a;let p=OLC.ham;const o=doc.items;doc.items=o.filter(i=>!OLC.ids.includes(i.id));try{for(const e of[d,ic])p=face(p,[p[0]+YON[e][0]*1000,p[1]+YON[e][1]*1000])}finally{doc.items=o}return p.map(v=>+v.toFixed(2))}
 function olcOk(){const u=oUc(),d=YON[OLC.d];pad.mark=[u,[u[0]+d[0]*90/V.s,u[1]+d[1]*90/V.s]];pad.ok=1}
 /* odanın çizilen kısmını ve sıradaki duvarın yönünü pencerenin açık bıraktığı yere sığdırır */
-function olcSig(G,D,dar){const p=[OLC.a,...oW().flatMap(w=>[w.a,w.b])],l=[0,1].map(c=>Math.min(...p.map(q=>q[c]))-400),h=[0,1].map(c=>Math.max(...p.map(q=>q[c]))+400),u=dar?90:30,y=D-(dar?20:130)-u;V.s=Math.max(.005,Math.min(V.s,(G-150)/(h[0]-l[0]),(y-90)/(h[1]-l[1])));V.x=G/2-(l[0]+h[0])/2*V.s;V.y=u+y/2-(l[1]+h[1])/2*V.s;olcOk()}
+function olcSig(G,D,dar){const p=[OLC.a,...oW().flatMap(w=>[w.a,w.b])],l=[0,1].map(c=>Math.min(...p.map(q=>q[c]))-400),h=[0,1].map(c=>Math.max(...p.map(q=>q[c]))+400),u=dar?90:30,y=D-(dar?20:130)-u;V.s=Math.max(.005,Math.min(V.s,(G-150)/(h[0]-l[0]),(y-90)/(h[1]-l[1])));V.x=G/2-(l[0]+h[0])/2*V.s;V.y=u+y/2-(l[1]+h[1])/2*V.s}
+function olcGor(isa){isa();const dar=W<=620,G=dar?W:W-316,D=dar?H-$('pad').offsetHeight:H;if(pad.mark.some(p=>{const x=p[0]*V.s+V.x,y=p[1]*V.s+V.y;return x<30||x>G-30||y<30||y>D-(dar?30:130)})){olcSig(G,D,dar);isa()}}
+const ACA={door:'Kapı',win:'Pencere'};
+/* kapı veya pencere: w duvar, s uzaklığın ölçüldüğü köşe */
+function olcAc(t,w,s){const o=OLC,L=dist(w.a,w.b),win=t==='win',n=o.ids.indexOf(w.id)+1;let q=null;o.ac={w:w.id,s};
+ const uz=()=>val(q.f[0])||0,sig=v=>uz()+v>L+20?'Duvar '+len(Math.round(L))+', bu '+ACA[t].toLowerCase()+' sığmıyor. Doğru mu?':null;
+ openPad(n+'. duvarda '+ACA[t].toLowerCase(),[['Köşeden',null,0,v=>v>L-100?'Duvar '+len(Math.round(L))+', sen '+len(v)+' yazdın. Doğru mu?':null],['En',null,0,v=>sig(v)||((win?v<300:v<500||v>1500)?askT(v):null)],['Boy',null,0,v=>(win?v>3500:v<1700||v>3000)?askT(v):null],...(win?[['Parapet',null]]:[])],null,(v,f)=>{
+  const c=o.ac;o.ac=null;let l=v[0]==null&&/^0/.test(f[0].s)?0:v[0];const z=get(w.id);if(OLC!==o||!z||l==null&&v[1]==null)return;
+  const g=Math.min(v[1]||(win?1200:900),L),k={id:uid(),t,wid:z.id,u:.5,w:g,h:v[2],p:win?v[3]:null};if(v[1])k.me=1;if(!win)k.flip=geo(doc.items).get(z.id).sd>0?1:0;put(k);o.op.push({id:k.id,l,s:c.s,flip:k.flip});olcAci()});
+ q=pad;pad.f[0].kis=true;pad.back=()=>{if(OLC!==o)return;if(o.son){fit();ui()}else olcSor()};olcGor(olcOkA);ui()}
+function olcOkA(){const w=get(OLC.ac.w),[a,b]=OLC.ac.s?[w.b,w.a]:[w.a,w.b],k=Math.min(.95,90/V.s/dist(a,b));pad.mark=[a,[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]];pad.ok=1}
+/* ölçülen köşe uzaklığını duvarın son boyuna göre yerine koyar; yon: oda kapanınca kapının açıldığı taraf da yenilenir */
+function olcAci(yon){for(const p of OLC.op){const i=get(p.id),w=i&&get(i.wid);if(!w)continue;const L=dist(w.a,w.b),h=Math.min(.5,i.w/2/L);if(p.l!=null){const u=(p.l+i.w/2)/L;i.u=Math.max(h,Math.min(1-h,p.s?1-u:u))}
+  if(yon&&i.t==='door'&&i.flip===p.flip)p.flip=i.flip=geo(doc.items).get(w.id).sd>0?1:0}}
+/* oda kapandıktan sonra: dokunulan duvar, yakın köşeden */
+function olcDuv(p){let b=null,d=250+25/V.s;for(const w of oW()){const s=seg(p,w.a,w.b);if(s.d<d){d=s.d;b=[w,s.u>.5?1:0]}}if(!b)return toast('Ölçtüğün odanın bir duvarına dokun.');const t=OLC.sec;OLC.sec=null;OLC.yer=false;olcAc(t,...b)}
 function olcSor(){const o=OLC;if(!o||o.son)return;let tamam=false;
  openPad(o.ids.length+1+'. duvar',[['Uzunluk',null,0]],null,([m])=>{if(m&&OLC===o){tamam=true;olcEkle(m)}});
- pad.back=()=>{if(OLC!==o)return;if(o.son){fit();ui()}else if(tamam)olcSor()};olcOk();
- const dar=W<=620,G=dar?W:W-316,D=dar?H-$('pad').offsetHeight:H;
- if(pad.mark.some(p=>{const x=p[0]*V.s+V.x,y=p[1]*V.s+V.y;return x<30||x>G-30||y<30||y>D-(dar?30:130)}))olcSig(G,D,dar);
+ pad.back=()=>{if(OLC!==o)return;if(o.son){fit();ui()}else if(tamam)olcSor()};olcGor(olcOk);
  ui()}
 function olcEkle(m){const n=OLC.ids.length,D=OLC.d,d=YON[D];
  if(!n)OLC.a=olcIlk(D,(D+1)%4);
@@ -954,7 +968,7 @@ function olcKapat(){const e=oFark(),ek=[],k=e.map(v=>Math.abs(v)<=KPT?0:v),yn=c=
  if(!sira){toast('Oda kapanmıyor, başlangıcı '+len(Math.round(Math.max(...k.map(Math.abs))))+' geçiyor. Ölçülerden biri yanlış olabilir.');return false}
  for(const c of[0,1])if(Math.abs(e[c])<=KPT&&Math.abs(e[c])>.005){f=Math.max(f,Math.abs(e[c]));oYedir(c,e[c])}
  for(const c of sira)if(Math.abs(k[c])>1){const a=[...(ek.length?ek[ek.length-1].b:oUc())],b=[...a];b[c]=+(a[c]+k[c]).toFixed(2);ek.push({id:uid(),t:'wall',a,b,m:null,k:prefs.thick})}
- for(const w of ek){put(w);OLC.ids.push(w.id)}const w=oW();w[w.length-1].b=[...w[0].a];
+ for(const w of ek){put(w);OLC.ids.push(w.id)}const w=oW();w[w.length-1].b=[...w[0].a];olcAci(true);
  OLC.son={f,ek:ek.map(q=>len(Math.round(dist(q.a,q.b)))),ck:w.length===4&&w.every((q,n)=>oYon(q)%2!==oYon(w[(n+1)%4])%2)}}
 /* çapraz: birinci duvarın başından ikinci duvarın sonuna */
 function olcCapraz(){const o=OLC,s=o.son,w=oW(),A=[...w[0].a],C=[...w[1].b];
@@ -964,15 +978,19 @@ function olcCapraz(){const o=OLC,s=o.son,w=oW(),A=[...w[0].a],C=[...w[1].b];
    ac=(p,q,r)=>Math.acos(((p[0]-q[0])*(r[0]-q[0])+(p[1]-q[1])*(r[1]-q[1]))/dist(p,q)/dist(r,q))*180/Math.PI,
    B=[A[0]+d[0]*L[0],A[1]+d[1]*L[0]],c=uc(A,B,e,L[1]),D=c&&uc(A,c,L[3],L[2]),N=[A,B,c,D],K=D&&N.map((p,n)=>ac(N[(n+3)%4],p,N[(n+1)%4]));
   if(!K||K.some(v=>!(v>60&&v<120))){s.not='Çapraz ölçü duvarlarla tutmuyor, bir daha ölç.';return}
-  oW().forEach((q,n)=>{q.a=N[n].map(v=>+v.toFixed(2));q.b=N[(n+1)%4].map(v=>+v.toFixed(2))});
+  oW().forEach((q,n)=>{q.a=N[n].map(v=>+v.toFixed(2));q.b=N[(n+1)%4].map(v=>+v.toFixed(2))});olcAci();
   const k=Math.max(...K.map(v=>Math.abs(v-90)));s.not=k<.3?'Oda dik.':'Oda eğri, köşe en çok '+k.toLocaleString('tr-TR',{maximumFractionDigits:1})+'° kaçık. Çizim gerçek açıya getirildi.'});
  pad.mark=[A,C];pad.back=()=>ui();draw()}
 const okS=n=>'<svg viewBox="0 0 24 24" style="transform:rotate('+n*90+'deg)"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
-function olcBar(){if(OLC.yer)return['<span>Odanın ilk köşesine dokun</span><button data-o="bitti">Vazgeç</button>'];
- if(OLC.son){if(pad)return[];const s=OLC.son;return['<span>'+esc(s.not||'Oda kapandı.'+(s.f>=.5?' '+len(Math.round(s.f))+' fark en uzun duvara verildi.':'')+(s.ek.length?' Ölçülmeyen duvar çizimden geldi: '+s.ek.join(' ve ')+'.':''))+'</span>'+(s.ck?'<button data-o="capraz">Çapraz ölç</button>':'')+'<button data-o="yeni">Yeni oda ölç</button><button class="ok" data-o="bitti">Bitti</button>']}
- const n=OLC.ids.length,ters=n?(OLC.on+2)%4:-1;return['<span>'+(n+1)+'. duvar '+YAD[OLC.d]+'</span>',...[2,3,1,0].filter(k=>k!==ters).map(k=>`<button class="yon${k===OLC.d?' ok':''}" data-o="${k}" aria-label="Duvar ${YAD[k]} gidiyor">${okS(k)}</button>`),pad?'':'<button class="ok" data-o="devam">Ölçmeye devam et</button>',n?'<button data-o="geri">Son duvarı sil</button>':'',n>1?'<button data-o="kapat">Odayı kapat</button>':'',pad?'':'<button data-o="bitti">Bitir</button>']}
+function olcBar(){if(OLC.yer)return['<span>'+(OLC.sec?ACA[OLC.sec]+' hangi duvarda? Duvara dokun':'Odanın ilk köşesine dokun')+'</span><button data-o="bitti">Vazgeç</button>'];
+ if(OLC.ac&&pad)return['<span>Okun başladığı köşeden ölç</span><button data-o="kose">Öbür köşeden ölç</button>'];const ac=s=>['door','win'].map(t=>'<button data-o="'+t+'">'+s+ACA[t].toLowerCase()+'</button>').join('');
+ if(OLC.son){if(pad)return[];const s=OLC.son;return['<span>'+esc(s.not||'Oda kapandı.'+(s.f>=.5?' '+len(Math.round(s.f))+' fark en uzun duvara verildi.':'')+(s.ek.length?' Ölçülmeyen duvar çizimden geldi: '+s.ek.join(' ve ')+'.':''))+'</span>'+ac('Odaya ')+(s.ck?'<button data-o="capraz">Çapraz ölç</button>':'')+'<button data-o="yeni">Yeni oda ölç</button><button class="ok" data-o="bitti">Bitti</button>']}
+ const n=OLC.ids.length,ters=n?(OLC.on+2)%4:-1;return['<span>'+(n+1)+'. duvar '+YAD[OLC.d]+'</span>',...[2,3,1,0].filter(k=>k!==ters).map(k=>`<button class="yon${k===OLC.d?' ok':''}" data-o="${k}" aria-label="Duvar ${YAD[k]} gidiyor">${okS(k)}</button>`),pad?'':'<button class="ok" data-o="devam">Ölçmeye devam et</button>',n?ac(n+'. duvara ')+'<button data-o="geri">Son duvarı sil</button>':'',n>1?'<button data-o="kapat">Odayı kapat</button>':'',pad?'':'<button data-o="bitti">Bitir</button>']}
 function olcDug(k){if(!OLC)return ui();const kes=()=>{if(!pad)return;for(const f of pad.f){f.s='';f.mm=undefined;f.fresh=false}closePad()};
  if(/^[0-3]$/.test(k)){OLC.d=+k;if(pad)olcOk();return ui()}
+ if(k==='kose'){OLC.ac.s=1-OLC.ac.s;olcGor(olcOkA);return ui()}
+ if(ACA[k]){kes();if(OLC.son){OLC.sec=k;OLC.yer=true;return ui()}const w=get(OLC.ids[OLC.ids.length-1]);return w?olcAc(k,w,0):ui()}
+ if(k==='bitti'&&OLC.sec){OLC.sec=null;OLC.yer=false;return ui()}
  if(k==='devam')return olcSor();if(k==='capraz')return olcCapraz();if(k==='yeni')return olcBas();
  kes();if(k==='bitti'){tool='room';return ui()}
  if(k==='geri'){remove(OLC.ids[OLC.ids.length-1]);commit();return olcSor()}
